@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>WiFi Shop — স্মার্ট WiFi হটস্পট ও ভাউচার বিজনেস প্ল্যাটফর্ম</title>
+  <meta name="description" content="WiFi Shop — বাংলাদেশের সেরা স্মার্ট WiFi ভাউচার ও হটস্পট বিজনেস প্ল্যাটফর্ম। OpenWrt, MikroTik PRO ও যেকোনো রাউটারে ফ্রি ভাউচার কানেক্ট, bKash পেমেন্ট ও রিসেলার সিস্টেম।" />
+  <meta name="keywords" content="WiFi Shop, WiFi Shop BD, WiFi Voucher Hotspot, OpenWrt Hotspot Bangladesh, MikroTik Hotspot BD" />
+  <meta property="og:title" content="WiFi Shop — স্মার্ট WiFi ভাউচার ও হটস্পট বিজনেস প্ল্যাটফর্ম" />
+  <meta property="og:description" content="নিজের WiFi দিয়ে শুরু করুন ভাউচার কার্ড হটস্পট বিজনেস। ফ্রি ভাউচার কানেক্ট, bKash QR ও ক্লাউড ড্যাশবোর্ড।" />
+  <meta property="og:url" content="https://wifi-shop-bd.netlify.app/" />
+  <meta property="og:type" content="website" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -139,66 +145,56 @@
     </div>
   </section>
 
-  <!-- MANDATORY LOGIN GATE (Nothing visible without ID) -->
+  <!-- MANDATORY LOGIN GATE (ChatGPT-style clean Log in or sign up) -->
   <section id="login-required-gate" class="py-10 sm:py-16">
-    <div class="max-w-lg mx-auto px-4 sm:px-6">
-      <div class="up-card rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-5">
+    <div class="max-w-md mx-auto px-4 sm:px-6">
+      <div class="up-card rounded-3xl p-7 sm:p-9 border border-slate-200 shadow-sm space-y-5 bg-white">
         <div class="flex justify-start">
-          <button id="gate-back-about-btn" type="button" class="text-xs font-bold text-slate-500 hover:text-[#14a800]">← About পেজ দেখুন</button>
+          <button id="gate-back-about-btn" type="button" class="text-xs font-semibold text-slate-500 hover:text-[#14a800]">← About দেখুন</button>
         </div>
         <div class="text-center space-y-2">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[#108a00] text-xs font-bold">
-            <span class="w-2 h-2 rounded-full bg-[#14a800]"></span>
-            আইডি ছাড়া কোনো ফিচার চালু হবে না
-          </div>
-          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight">
-            <span class="up-green-text">WiFi Shop</span>-এ প্রবেশ করতে লগইন করুন
-          </h1>
-          <p class="text-xs sm:text-sm text-slate-600">
-            ভাউচার কানেক্ট, প্ল্যান, কুপন ও ড্যাশবোর্ড ব্যবহার করতে আগে আপনার আইডি দিয়ে লগইন করুন। একবার লগইন করলে আর বারবার লগইন করতে হবে না।
+          <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">Log in or sign up</h1>
+          <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
+            WiFi Shop-এ ভাউচার কানেক্ট, প্ল্যান, কুপন ও ড্যাশবোর্ড ব্যবহার করতে লগইন করুন। একবার লগইন করলে আর বারবার করতে হবে না।
           </p>
         </div>
 
         <div class="space-y-2.5">
-          <button id="gate-google-btn" type="button" class="w-full py-3 rounded-full border border-slate-300 bg-white hover:bg-slate-50 font-bold text-sm flex items-center justify-center gap-2.5 shadow-sm transition-colors">
-            <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.5 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12s4.3 9.5 9.5 9.5c5.5 0 9.1-3.8 9.1-9.2 0-.6-.1-1.1-.2-1.6H12z"/></svg>
-            ১-ক্লিকে Gmail (Google) দিয়ে লগইন
+          <button id="gate-google-btn" type="button" class="w-full py-3 px-4 rounded-full border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-semibold text-sm flex items-center justify-center gap-3 transition-colors">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.5 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12s4.3 9.5 9.5 9.5c5.5 0 9.1-3.8 9.1-9.2 0-.6-.1-1.1-.2-1.6H12z"/></svg>
+            Continue with Google
           </button>
-          <button id="gate-fb-btn" type="button" class="w-full py-3 rounded-full bg-[#1877F2] hover:bg-[#166fe5] text-white font-bold text-sm flex items-center justify-center gap-2.5 shadow-sm transition-colors">
-            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M22 12c0-5.5-4.5-10-10-10S2 6.5 2 12c0 5 3.7 9.1 8.4 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.3v7C18.3 21.1 22 17 22 12z"/></svg>
-            ১-ক্লিকে Facebook দিয়ে লগইন
+          <button id="gate-fb-btn" type="button" class="w-full py-3 px-4 rounded-full border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-semibold text-sm flex items-center justify-center gap-3 transition-colors">
+            <svg class="w-4 h-4 shrink-0 text-[#1877F2] fill-current" viewBox="0 0 24 24"><path d="M22 12c0-5.5-4.5-10-10-10S2 6.5 2 12c0 5 3.7 9.1 8.4 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.3v7C18.3 21.1 22 17 22 12z"/></svg>
+            Continue with Facebook
+          </button>
+          <button id="gate-phone-btn" type="button" class="w-full py-3 px-4 rounded-full border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-semibold text-sm flex items-center justify-center gap-3 transition-colors">
+            <svg class="w-4 h-4 shrink-0 text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z"/></svg>
+            Continue with phone
           </button>
         </div>
 
         <div class="relative flex items-center py-1">
           <div class="flex-grow border-t border-slate-200"></div>
-          <span class="px-3 text-[11px] font-semibold text-slate-400">অথবা আইডি ও পাসওয়ার্ড</span>
+          <span class="px-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">OR</span>
           <div class="flex-grow border-t border-slate-200"></div>
         </div>
 
-        <div class="flex rounded-full bg-slate-100 p-1">
-          <button id="gate-tab-reg" type="button" class="flex-1 py-1.5 rounded-full up-green text-white text-xs font-bold">নতুন রেজিস্ট্রেশন</button>
-          <button id="gate-tab-signin" type="button" class="flex-1 py-1.5 rounded-full text-slate-700 text-xs font-bold">আগের আইডি লগইন</button>
+        <form id="gate-continue-form" class="space-y-3">
+          <input id="gate-email-input" type="text" required placeholder="Email address or phone number" class="w-full rounded-full border border-slate-300 px-4 py-3 text-sm focus:outline-none focus:border-slate-900 font-inter" />
+          <div id="gate-extra-fields" class="hidden space-y-2.5">
+            <input id="gate-name-input" type="text" placeholder="আপনার নাম (ঐচ্ছিক)" class="w-full rounded-full border border-slate-300 px-4 py-2.5 text-sm" />
+            <input id="gate-ref-input" type="text" placeholder="রেফারেল কোড (ঐচ্ছিক — ৩ দিন বোনাস)" class="w-full rounded-full border border-slate-300 px-4 py-2.5 text-sm font-inter uppercase" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-full bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition-colors">Continue</button>
+        </form>
+        <div class="text-center">
+          <button id="gate-toggle-extra-btn" type="button" class="text-[11px] text-slate-500 hover:text-[#14a800] font-medium">নাম বা রেফারেল কোড যোগ করতে চান?</button>
         </div>
-
-        <form id="gate-reg-form" class="space-y-2.5">
-          <input id="gate-reg-name" type="text" required placeholder="আপনার পূর্ণ নাম" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
-          <input id="gate-reg-email" type="text" required placeholder="Gmail বা মোবাইল নম্বর" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
-          <input id="gate-reg-pass" type="password" required placeholder="নতুন পাসওয়ার্ড দিন" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
-          <input id="gate-reg-ref" type="text" placeholder="রেফারেল কোড (ঐচ্ছিক — ৩ দিন বোনাস)" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-inter uppercase" />
-          <button type="submit" class="w-full py-2.5 rounded-full up-green text-white font-bold text-sm">রেজিস্ট্রেশন ও লগইন করুন</button>
-        </form>
-
-        <form id="gate-signin-form" class="hidden space-y-2.5">
-          <input id="gate-signin-email" type="text" required placeholder="আগের Gmail বা মোবাইল নম্বর" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
-          <input id="gate-signin-pass" type="password" required placeholder="পাসওয়ার্ড দিন" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
-          <button type="submit" class="w-full py-2.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm">আইডিতে লগইন করুন</button>
-        </form>
       </div>
     </div>
   </section>
 
-  <!-- First-Time Visitor Gate Notice -->
   <!-- BLOCKED USER NOTICE (1+ Month Unpaid VAT / Admin Block) -->
   <section id="blocked-user-notice" class="hidden py-10">
     <div class="max-w-xl mx-auto px-4">
@@ -697,6 +693,23 @@
     </div>
   </div>
 
+  <!-- Social Account Picker / Real Gmail & FB Connect Modal -->
+  <div id="social-connect-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="up-card rounded-2xl max-w-sm w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="sc-title" class="text-base font-bold text-slate-900">আপনার আসল Gmail দিয়ে কানেক্ট করুন</h3>
+        <button id="sc-close-btn" type="button" class="text-slate-400 hover:text-slate-800 text-xl leading-none">&times;</button>
+      </div>
+      <p id="sc-desc" class="text-xs text-slate-600">প্রথমবার আপনার আসল নাম ও Gmail দিন—এটি স্থায়ীভাবে সেভ থাকবে, পরবর্তীতে আর লিখতে হবে না।</p>
+      <div id="sc-saved-list" class="space-y-2"></div>
+      <form id="sc-form" class="space-y-2.5">
+        <input id="sc-name" type="text" required placeholder="আপনার নাম (যেমন: ফাহিম আহমেদ)" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+        <input id="sc-id" type="text" required placeholder="আপনার আসল Gmail (যেমন: name@gmail.com)" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-inter" />
+        <button type="submit" class="w-full py-2.5 rounded-full up-green text-white font-bold text-sm">সেভ ও লগইন করুন</button>
+      </form>
+    </div>
+  </div>
+
   <!-- Printable PDF Receipt Modal -->
   <div id="receipt-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="up-card rounded-2xl max-w-sm w-full p-6 space-y-4">
@@ -1066,36 +1079,82 @@
       document.getElementById('auth-quick-panel').classList.add('hidden');
     });
 
-    function instantLogin(provider) {
-      const existingProviderUser = state.users.find(u => u.provider === provider);
-      let user = existingProviderUser;
-      if (!user) {
-        const randId = Math.floor(100 + Math.random() * 900);
-        const id = provider === 'Google' ? `user${randId}@gmail.com` : `fb.user.${randId}`;
-        user = { id, name: `${provider} User ${randId}`, provider, activePlan: null, expiresAt: null, couponUsed: null };
-      }
+    let activeSocialProvider = 'Google';
+    function completeSocialLogin(user) {
       state.currentUser = user;
       upsertUserRecord(user);
       saveState(); updateAuthUI();
       authModal.classList.add('hidden');
-      showToast(`${provider} দিয়ে লগইন সফল! (লগইন সেভ করা হয়েছে)`);
+      document.getElementById('social-connect-modal').classList.add('hidden');
+      showToast(`${user.name} (${user.id}) হিসেবে লগইন সফল ও সেভ হয়েছে!`);
     }
+    function openSocialPicker(provider) {
+      activeSocialProvider = provider;
+      const savedList = state.users.filter(u => u.provider === provider);
+      if (savedList.length === 1) {
+        completeSocialLogin(savedList[0]);
+        return;
+      }
+      const isG = provider === 'Google';
+      document.getElementById('sc-title').textContent = isG ? 'আপনার আসল Gmail দিয়ে কানেক্ট করুন' : 'আপনার আসল Facebook আইডি দিয়ে কানেক্ট করুন';
+      document.getElementById('sc-id').placeholder = isG ? 'আপনার আসল Gmail (যেমন: name@gmail.com)' : 'আপনার Facebook নাম বা প্রোফাইল আইডি';
+      const box = document.getElementById('sc-saved-list');
+      box.innerHTML = savedList.map(u => `<button type="button" data-scid="${u.id}" class="sc-pick-btn w-full text-left px-3.5 py-2.5 rounded-xl border border-emerald-200 bg-emerald-50/60 hover:bg-emerald-100 text-xs font-bold text-slate-900 flex items-center justify-between"><span>${u.name} <span class="text-slate-500 font-inter font-normal">(${u.id})</span></span><span class="text-[#108a00]">লগইন →</span></button>`).join('');
+      document.getElementById('social-connect-modal').classList.remove('hidden');
+    }
+    function instantLogin(provider) {
+      if (provider === 'Google' && state.settings?.googleClientId && typeof google !== 'undefined' && google.accounts?.id) {
+        try {
+          google.accounts.id.initialize({
+            client_id: state.settings.googleClientId,
+            callback: (resp) => {
+              const payload = JSON.parse(atob(resp.credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+              const existing = state.users.find(u => u.id.toLowerCase() === payload.email.toLowerCase());
+              const user = existing || { id: payload.email, name: payload.name || payload.email, provider: 'Google', activePlan: null, expiresAt: null, couponUsed: null, refCode: makeRefCode(payload.email), referralCount: 0 };
+              completeSocialLogin(user);
+            }
+          });
+          google.accounts.id.prompt();
+          return;
+        } catch (err) {}
+      }
+      openSocialPicker(provider);
+    }
+    document.getElementById('sc-close-btn').addEventListener('click', () => document.getElementById('social-connect-modal').classList.add('hidden'));
+    document.getElementById('sc-saved-list').addEventListener('click', (e) => {
+      const id = e.target.closest('.sc-pick-btn')?.getAttribute('data-scid');
+      const found = state.users.find(u => u.id === id);
+      if (found) completeSocialLogin(found);
+    });
+    document.getElementById('sc-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('sc-name').value.trim();
+      const id = document.getElementById('sc-id').value.trim();
+      const existing = state.users.find(u => u.id.toLowerCase() === id.toLowerCase());
+      const user = existing || { id, name, provider: activeSocialProvider, activePlan: null, expiresAt: null, couponUsed: null, refCode: makeRefCode(id), referralCount: 0 };
+      completeSocialLogin(user);
+      e.target.reset();
+    });
     document.getElementById('oneclick-google-btn').addEventListener('click', () => instantLogin('Google'));
     document.getElementById('oneclick-fb-btn').addEventListener('click', () => instantLogin('Facebook'));
     document.getElementById('gate-google-btn').addEventListener('click', () => instantLogin('Google'));
     document.getElementById('gate-fb-btn').addEventListener('click', () => instantLogin('Facebook'));
 
-    document.getElementById('gate-tab-reg').addEventListener('click', () => {
-      document.getElementById('gate-tab-reg').className = 'flex-1 py-1.5 rounded-full up-green text-white text-xs font-bold';
-      document.getElementById('gate-tab-signin').className = 'flex-1 py-1.5 rounded-full text-slate-700 text-xs font-bold';
-      document.getElementById('gate-reg-form').classList.remove('hidden');
-      document.getElementById('gate-signin-form').classList.add('hidden');
+    document.getElementById('gate-phone-btn').addEventListener('click', () => {
+      const inp = document.getElementById('gate-email-input');
+      inp.placeholder = 'আপনার মোবাইল নম্বর লিখুন (01...)';
+      inp.focus();
     });
-    document.getElementById('gate-tab-signin').addEventListener('click', () => {
-      document.getElementById('gate-tab-signin').className = 'flex-1 py-1.5 rounded-full up-green text-white text-xs font-bold';
-      document.getElementById('gate-tab-reg').className = 'flex-1 py-1.5 rounded-full text-slate-700 text-xs font-bold';
-      document.getElementById('gate-signin-form').classList.remove('hidden');
-      document.getElementById('gate-reg-form').classList.add('hidden');
+    document.getElementById('gate-toggle-extra-btn').addEventListener('click', () => {
+      document.getElementById('gate-extra-fields').classList.toggle('hidden');
+    });
+    document.getElementById('gate-continue-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('gate-email-input').value.trim();
+      const name = document.getElementById('gate-name-input').value.trim() || id.split('@')[0];
+      const ref = document.getElementById('gate-ref-input').value.trim();
+      registerNewUser(name, id, '', ref);
+      e.target.reset();
     });
 
     function makeRefCode(id) {
@@ -1127,27 +1186,7 @@
       showToast(`স্বাগতম ${name}! রেজিস্ট্রেশন সম্পন্ন হয়েছে এবং লগইন সেভ আছে।`);
     }
 
-    document.getElementById('gate-reg-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      registerNewUser(
-        document.getElementById('gate-reg-name').value.trim(),
-        document.getElementById('gate-reg-email').value.trim(),
-        document.getElementById('gate-reg-pass').value.trim(),
-        document.getElementById('gate-reg-ref').value.trim()
-      );
-      e.target.reset();
-    });
 
-    document.getElementById('gate-signin-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const id = document.getElementById('gate-signin-email').value.trim();
-      const pass = document.getElementById('gate-signin-pass').value.trim();
-      const found = state.users.find(u => u.id.toLowerCase() === id.toLowerCase());
-      if (!found) { showToast('এই আইডি পাওয়া যায়নি! অনুগ্রহ করে নতুন রেজিস্ট্রেশন করুন।', 'error'); return; }
-      if (found.pass && found.pass !== pass) { showToast('পাসওয়ার্ড মেলেনি!', 'error'); return; }
-      state.currentUser = found; saveState(); updateAuthUI(); e.target.reset();
-      showToast(`স্বাগতম ${found.name}! লগইন সফল ও স্থায়ীভাবে সেভ করা হয়েছে।`);
-    });
 
     document.getElementById('auth-reg-form').addEventListener('submit', (e) => {
       e.preventDefault();

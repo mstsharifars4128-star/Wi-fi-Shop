@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WiFi Shop — Owner Control Portal</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Hind Siliguri', 'Inter', sans-serif; background-color: #f8fafc; color: #0f172a; }
+    .font-inter { font-family: 'Inter', sans-serif; }
+    .up-card { background: #ffffff; border: 1px solid #e2e8f0; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04); }
+    .up-green { background-color: #14a800; }
+    .up-green:hover { background-color: #108a00; }
+  </style>
+</head>
+<body class="antialiased min-h-screen">
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Owner Login Gate -->
+  <div id="owner-login-screen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="up-card rounded-2xl max-w-sm w-full p-7 space-y-5">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl up-green flex items-center justify-center text-white font-extrabold font-inter">W</div>
+        <div>
+          <h1 class="text-lg font-extrabold text-slate-900">WiFi Shop Owner</h1>
+          <p class="text-xs text-slate-500">সিস্টেম কন্ট্রোল প্যানেল</p>
+        </div>
+      </div>
+      <form id="owner-login-form" class="space-y-4">
+        <div>
+          <label for="owner-pin" class="block text-xs font-bold text-slate-700 mb-1.5">মালিকানা পিন (Owner PIN)</label>
+          <input id="owner-pin" type="password" required autocomplete="off" placeholder="••••••••••••" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 font-inter focus:outline-none focus:border-[#14a800]" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-full up-green text-white font-bold text-sm">প্রবেশ করুন</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Owner Dashboard -->
+  <div id="owner-dashboard" class="hidden min-h-screen flex flex-col lg:flex-row">
+    <aside class="lg:w-64 bg-white border-b lg:border-b-0 lg:border-r border-slate-200 p-5 flex flex-col justify-between">
+      <div class="space-y-6">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg up-green flex items-center justify-center text-white font-extrabold font-inter">W</div>
+          <span class="text-lg font-extrabold text-slate-900 font-inter">WiFi <span class="text-[#14a800]">Owner</span></span>
+        </div>
+        <nav class="space-y-1 text-sm font-semibold">
+          <button type="button" data-tab="orders" class="adm-tab w-full text-left px-3.5 py-2.5 rounded-xl bg-emerald-50 text-[#108a00]">অর্ডার ও AI ভেরিফায়ার</button>
+          <button type="button" data-tab="coupons" class="adm-tab w-full text-left px-3.5 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100">কুপন ও ইউজার মেয়াদ</button>
+          <button type="button" data-tab="vouchers" class="adm-tab w-full text-left px-3.5 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100">ভাউচার ম্যানেজার</button>
+          <button type="button" data-tab="vat" class="adm-tab w-full text-left px-3.5 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100">VAT ও AI ব্লক</button>
+          <button type="button" data-tab="settings" class="adm-tab w-full text-left px-3.5 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100">সাইট ও রাউটার সেটিংস</button>
+        </nav>
+      </div>
+      <div class="pt-4 border-t border-slate-200 space-y-2">
+        <button id="go-main-site-btn" type="button" class="w-full py-2 rounded-full border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50">মূল সাইট দেখুন</button>
+        <button id="owner-logout-btn" type="button" class="w-full py-2 rounded-full bg-rose-50 text-rose-600 text-xs font-bold hover:bg-rose-100">লগআউট</button>
+      </div>
+    </aside>
+
+    <main class="flex-1 p-5 sm:p-8 space-y-6 max-w-6xl">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-900">সিস্টেম ওনার কন্ট্রোল বোর্ড</h2>
+          <p class="text-xs text-slate-500">কুপন মেয়াদ, ইউজার আইডি, অর্ডার, ভাউচার ও রাউটার পাসওয়ার্ড নিয়ন্ত্রণ করুন।</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="dl-csv-vouchers-btn" type="button" class="px-3.5 py-2 rounded-full border border-slate-300 bg-white hover:border-[#14a800] text-xs font-bold">Excel (CSV) ভাউচার রিপোর্ট</button>
+          <button id="dl-csv-users-btn" type="button" class="px-3.5 py-2 rounded-full border border-slate-300 bg-white hover:border-[#14a800] text-xs font-bold">Excel (CSV) ইউজার ও VAT</button>
+          <button id="dl-captive-btn" type="button" class="px-3.5 py-2 rounded-full bg-slate-900 text-white text-xs font-bold">ক্যাপটিভ পোর্টাল (login.html)</button>
+          <button id="wa-report-btn" type="button" class="px-4 py-2.5 rounded-full up-green text-white font-bold text-xs shadow-sm">WhatsApp-এ রিপোর্ট নিন</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+        <div class="up-card rounded-xl p-4"><div class="text-xs text-slate-500">অনুমোদিত আয়</div><div id="kpi-rev" class="text-2xl font-extrabold text-[#14a800] font-inter mt-1">৳0</div></div>
+        <div class="up-card rounded-xl p-4"><div class="text-xs text-slate-500">পেন্ডিং অর্ডার</div><div id="kpi-pend" class="text-2xl font-extrabold text-amber-600 font-inter mt-1">0</div></div>
+        <div class="up-card rounded-xl p-4"><div class="text-xs text-slate-500">সক্রিয় কুপন</div><div id="kpi-coup" class="text-2xl font-extrabold text-slate-900 font-inter mt-1">0</div></div>
+        <div class="up-card rounded-xl p-4"><div class="text-xs text-slate-500">মোট ইউজার</div><div id="kpi-users" class="text-2xl font-extrabold text-slate-900 font-inter mt-1">0</div></div>
+        <div class="up-card rounded-xl p-4 border-pink-200 bg-pink-50/40"><div class="text-xs text-pink-700 font-bold">ভাউচার VAT (bKash)</div><div id="kpi-vat" class="text-2xl font-extrabold text-pink-700 font-inter mt-1">৳0</div></div>
+      </div>
+
+      <!-- Tab: Orders & AI Verifier -->
+      <div id="tab-orders" class="adm-panel space-y-6">
+        <div class="up-card rounded-2xl p-6 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold text-slate-900">AI bKash SMS ভেরিফায়ার</h3>
+            <button id="fill-sample-sms" type="button" class="px-3 py-1 rounded-lg bg-slate-100 text-xs font-bold text-slate-700">স্যাম্পল SMS</button>
+          </div>
+          <textarea id="sms-input" rows="2" placeholder="ফোনে আসা bKash SMS এখানে পেস্ট করুন..." class="w-full rounded-xl border border-slate-300 p-3 text-xs"></textarea>
+          <button id="verify-sms-btn" type="button" class="px-5 py-2.5 rounded-full up-green text-white font-bold text-xs">AI দিয়ে TrxID ভেরিফাই</button>
+          <div id="ai-res" class="hidden rounded-xl p-3 text-xs font-medium"></div>
+        </div>
+
+        <div class="up-card rounded-2xl p-6 overflow-hidden">
+          <h3 class="text-base font-bold text-slate-900 mb-4">সব অর্ডার ও পেমেন্ট</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm border-collapse">
+              <thead><tr class="border-b border-slate-200 text-xs text-slate-500"><th class="py-2 pr-4">গ্রাহক</th><th class="py-2 pr-4">প্ল্যান</th><th class="py-2 pr-4">TrxID</th><th class="py-2 pr-4">স্ট্যাটাস</th><th class="py-2 text-right">অ্যাকশন</th></tr></thead>
+              <tbody id="orders-body" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: Coupons & User Expiry Tracking -->
+      <div id="tab-coupons" class="adm-panel hidden space-y-6">
+        <div class="up-card rounded-2xl p-6 space-y-4">
+          <h3 class="text-base font-bold text-slate-900">নতুন ফ্রি কুপন তৈরি করুন (সর্বোচ্চ ১ মাস / ৩০ দিন)</h3>
+          <form id="create-coupon-form" class="flex flex-wrap gap-3 items-end">
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">কুপন কোড</label><input id="new-coupon-code" type="text" required placeholder="যেমন: VIP30" class="rounded-xl border border-slate-300 px-3 py-2 text-sm font-inter uppercase" /></div>
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">মেয়াদ (সর্বোচ্চ ৩০ দিন)</label><input id="new-coupon-days" type="number" min="1" max="30" value="30" required class="rounded-xl border border-slate-300 px-3 py-2 text-sm font-inter w-28" /></div>
+            <button type="submit" class="px-5 py-2.5 rounded-full up-green text-white font-bold text-xs">+ কুপন সেট করুন</button>
+          </form>
+          <div id="coupons-list" class="flex flex-wrap gap-2 pt-2"></div>
+        </div>
+
+        <div class="up-card rounded-2xl p-6 overflow-hidden">
+          <h3 class="text-base font-bold text-slate-900 mb-3">কোন আইডিতে কোন কুপন / প্ল্যানের কত দিন বাকি আছে</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm border-collapse">
+              <thead><tr class="border-b border-slate-200 text-xs text-slate-500"><th class="py-2 pr-4">ইউজার আইডি</th><th class="py-2 pr-4">ব্যবহৃত কুপন / প্ল্যান</th><th class="py-2 pr-4">বাকি মেয়াদ</th><th class="py-2 text-right">কন্ট্রোল</th></tr></thead>
+              <tbody id="users-expiry-body" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: Vouchers -->
+      <div id="tab-vouchers" class="adm-panel hidden up-card rounded-2xl p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-bold text-slate-900">ভাউচার ম্যানেজার</h3>
+          <button id="adm-add-voucher" type="button" class="px-4 py-2 rounded-full up-green text-white font-bold text-xs">+ নতুন ভাউচার</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm border-collapse">
+            <thead><tr class="border-b border-slate-200 text-xs text-slate-500"><th class="py-2 pr-4">কোড</th><th class="py-2 pr-4">প্যাকেজ</th><th class="py-2 pr-4">স্পিড</th><th class="py-2 text-right">অ্যাকশন</th></tr></thead>
+            <tbody id="adm-vouchers-body" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab: VAT Compliance & AI Auto-Block -->
+      <div id="tab-vat" class="adm-panel hidden space-y-6">
+        <div class="up-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">ভাউচার VAT হিসাব ও AI অটো-ব্লক (কে দিয়েছে / কে দেয়নি)</h2>
+            <p class="text-xs text-slate-500">১ মাসের (৩০ দিন) বেশি সময় VAT বকেয়া থাকলে AI স্বয়ংক্রিয়ভাবে সেই আইডি ব্লক করবে। আপনি নিজেও ব্লক/আনব্লক করতে পারবেন।</p>
+          </div>
+          <div id="adm-reseller-summary" class="px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-[#108a00] text-xs font-bold">রিসেলার বিক্রি: 0টি (৳0)</div>
+          <button id="run-ai-vat-audit-btn" type="button" class="px-4 py-2 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">AI অটো-ব্লক চালান (১+ মাস বকেয়া)</button>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-vfilter="all" class="vat-filter-btn px-3.5 py-1.5 rounded-full bg-slate-900 text-white text-xs font-bold">সবাই</button>
+          <button type="button" data-vfilter="paid" class="vat-filter-btn px-3.5 py-1.5 rounded-full bg-white border border-slate-300 text-slate-700 text-xs font-bold">VAT দিয়েছে</button>
+          <button type="button" data-vfilter="unpaid" class="vat-filter-btn px-3.5 py-1.5 rounded-full bg-white border border-slate-300 text-slate-700 text-xs font-bold">VAT দেয়নি</button>
+          <button type="button" data-vfilter="blocked" class="vat-filter-btn px-3.5 py-1.5 rounded-full bg-white border border-slate-300 text-rose-700 text-xs font-bold">ব্লকড / ১+ মাস বকেয়া</button>
+        </div>
+
+        <div class="up-card rounded-2xl p-5 overflow-x-auto">
+          <table class="w-full text-left text-sm border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-xs text-slate-500">
+                <th class="py-2 pr-4">ইউজার আইডি</th>
+                <th class="py-2 pr-4">VAT স্ট্যাটাস</th>
+                <th class="py-2 pr-4">বকেয়া / পরিশোধিত</th>
+                <th class="py-2 pr-4">বকেয়া সময়</th>
+                <th class="py-2 text-right">অ্যাডমিন কন্ট্রোল</th>
+              </tr>
+            </thead>
+            <tbody id="vat-users-body" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab: Settings -->
+      <div id="tab-settings" class="adm-panel hidden up-card rounded-2xl p-6 space-y-4">
+        <h3 class="text-base font-bold text-slate-900">সাইট, প্রাইস ও রাউটার পাসওয়ার্ড কন্ট্রোল</h3>
+        <form id="settings-form" class="grid sm:grid-cols-2 gap-4">
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">bKash নম্বর</label><input id="set-bkash" type="text" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-inter" /></div>
+          <div><label class="block text-xs font-bold text-pink-700 mb-1">bKash Payment Link URL (গ্রাহক এটি দেখবে)</label><input id="set-bkash-link" type="url" placeholder="https://shop.bkash.com/..." class="w-full rounded-xl border border-pink-300 px-3 py-2 text-sm font-inter" /></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">WhatsApp নম্বর</label><input id="set-wa" type="text" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-inter" /></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">১৫ দিনের প্ল্যান (৳)</label><input id="set-p150" type="number" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-inter" /></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">OpenWrt ১ মাস (৳)</label><input id="set-p200" type="number" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-inter" /></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">MikroTik PRO ১৫ দিন (৳)</label><input id="set-mk350" type="number" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-inter" /></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">MikroTik PRO ১ মাস (৳)</label><input id="set-mk400" type="number" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-inter" /></div>
+          <div><label class="block text-xs font-bold text-pink-700 mb-1">প্রতি ভাউচার VAT (%)</label><input id="set-vat" type="number" step="0.5" min="0" max="50" required class="w-full rounded-xl border border-pink-300 px-3 py-2 text-sm font-inter" /></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">রাউটার WiFi নাম (SSID)</label><input id="set-ssid" type="text" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-inter" /></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">রাউটার পাসওয়ার্ড</label><input id="set-rpass" type="text" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-inter" /></div>
+          <div><label class="block text-xs font-bold text-[#108a00] mb-1">Firebase / Cloud DB URL (ক্লাউড সিঙ্ক)</label><input id="set-cloud-url" type="url" placeholder="https://your-app.firebaseio.com" class="w-full rounded-xl border border-emerald-300 px-3 py-2 text-sm font-inter" /></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">MikroTik / OpenWrt API URL (ঐচ্ছিক)</label><input id="set-router-api" type="url" placeholder="https://api.yourdomain.com/router" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-inter" /></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">bKash Merchant API URL (ঐচ্ছিক)</label><input id="set-bkash-api" type="url" placeholder="https://api.yourdomain.com/bkash-verify" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-inter" /></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">Google OAuth Client ID (আসল Gmail লগইন)</label><input id="set-google-cid" type="text" placeholder="123456-abc.apps.googleusercontent.com" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-inter" /></div>
+          <div class="flex items-center justify-between gap-2 pt-5">
+            <label class="flex items-center gap-2 text-xs font-bold text-slate-700"><input id="set-auto-bkash" type="checkbox" class="w-4 h-4 accent-[#14a800]" />SMS হোয়াইটলিস্ট অটো-ম্যাচ</label>
+            <button id="test-cloud-btn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-50 text-[#108a00] text-xs font-bold">ক্লাউড সিঙ্ক টেস্ট</button>
+          </div>
+          <div class="sm:col-span-2"><button type="submit" class="px-6 py-2.5 rounded-full up-green text-white font-bold text-sm">সেটিংস সেভ করুন</button></div>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const OWNER_HASH = '7e18a0a4c80ddcfe5fcfafbabc89971a1f62c8ce5974b853da33b98bf2030de1';
+    const STORAGE_KEY = 'wifi_shop_state_v1';
+
+    async function sha256(str) {
+      if (window.crypto && window.crypto.subtle) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      return '';
+    }
+
+    function loadState() { try { const r = localStorage.getItem(STORAGE_KEY); if (r) return JSON.parse(r); } catch (e) {} return null; }
+    const saved = loadState();
+    const state = {
+      vouchers: saved?.vouchers || [],
+      payments: saved?.payments || [],
+      coupons: saved?.coupons || [{ code: 'FREE30', days: 30, active: true, redeemedBy: [] }],
+      users: saved?.users || [],
+      resellerSales: saved?.resellerSales || [],
+      verifiedTrxIds: saved?.verifiedTrxIds || [],
+      usedTrxIds: saved?.usedTrxIds || [],
+      activeUsers: saved?.activeUsers ?? 18,
+      aiLogs: saved?.aiLogs || [],
+      currentUser: saved?.currentUser || null,
+      settings: saved?.settings || { bkashNumber: '01763643837', bkashPaymentLink: 'https://www.bkash.com/en/products-services/payment-link', whatsappNumber: '01303978110', price150: 150, price200: 200, mikrotikPrice350: 350, mikrotikPrice400: 400, vatRate: 5, routerSsid: 'WiFi Shop Hotspot', routerPass: 'WS@2026Free', cloudDbUrl: '', routerApiUrl: '', bkashApiUrl: '', googleClientId: '', autoBkashVerify: false }
+    };
+    async function pullCloudState() {
+      const url = (state.settings?.cloudDbUrl || '').trim();
+      if (!url || !url.startsWith('https://')) return;
+      const endpoint = url.endsWith('.json') ? url : `${url.replace(/\/$/, '')}/wifi_shop_state.json`;
+      try {
+        const res = await fetch(endpoint);
+        if (res.ok) {
+          const remote = await res.json();
+          if (remote && Array.isArray(remote.users)) {
+            const mergeById = (loc, rem, key = 'id') => {
+              const m = new Map();
+              (loc || []).forEach(x => m.set(x[key], x));
+              (rem || []).forEach(x => m.set(x[key], x));
+              return Array.from(m.values());
+            };
+            state.vouchers = mergeById(state.vouchers, remote.vouchers);
+            state.payments = mergeById(state.payments, remote.payments);
+            state.coupons = mergeById(state.coupons, remote.coupons, 'code');
+            state.users = mergeById(state.users, remote.users);
+            state.resellerSales = mergeById(state.resellerSales, remote.resellerSales);
+            state.verifiedTrxIds = mergeById(state.verifiedTrxIds, remote.verifiedTrxIds, 'trxid');
+            state.usedTrxIds = Array.from(new Set([...(state.usedTrxIds || []), ...(remote.usedTrxIds || [])]));
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            if (typeof renderAll === 'function') renderAll();
+          }
+        }
+      } catch (e) {}
+    }
+    async function pushCloudState() {
+      const url = (state.settings?.cloudDbUrl || '').trim();
+      if (!url || !url.startsWith('https://')) return;
+      const endpoint = url.endsWith('.json') ? url : `${url.replace(/\/$/, '')}/wifi_shop_state.json`;
+      try { await fetch(endpoint, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(state) }); } catch (e) {}
+    }
+    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); pushCloudState(); } catch (e) {} }
+
+    function toast(msg, err = false) {
+      const b = document.getElementById('toast-box'); const d = document.createElement('div');
+      d.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs font-bold ${err ? 'bg-rose-600 text-white' : 'bg-slate-900 text-white'}`;
+      d.textContent = msg; b.appendChild(d); setTimeout(() => d.remove(), 3000);
+    }
+
+    function remDays(u) {
+      if (!u || !u.expiresAt) return 0;
+      return Math.max(0, Math.ceil((u.expiresAt - Date.now()) / (1000 * 60 * 60 * 24)));
+    }
+
+    function renderAll() {
+      const rev = state.payments.filter(p => p.status === 'Approved').reduce((s, p) => s + (Number(p.price) || 0), 0);
+      document.getElementById('kpi-rev').textContent = `৳${rev}`;
+      document.getElementById('kpi-pend').textContent = String(state.payments.filter(p => p.status !== 'Approved').length);
+      document.getElementById('kpi-coup').textContent = String(state.coupons.filter(c => c.active).length);
+      document.getElementById('kpi-users').textContent = String(state.users.length);
+      const vr = Number(state.settings.vatRate ?? 5);
+      const totalVat = state.vouchers.reduce((s, v) => s + (typeof v.vat === 'number' ? v.vat : ((Number(v.price) || 0) * vr) / 100), 0);
+      document.getElementById('kpi-vat').textContent = `৳${totalVat.toFixed(2)}`;
+
+      if (typeof renderVatUsers === 'function') renderVatUsers();
+      document.getElementById('set-bkash').value = state.settings.bkashNumber; document.getElementById('set-bkash-link').value = state.settings.bkashPaymentLink || 'https://www.bkash.com/en/products-services/payment-link';
+      document.getElementById('set-wa').value = state.settings.whatsappNumber;
+      document.getElementById('set-p150').value = state.settings.price150;
+      document.getElementById('set-p200').value = state.settings.price200; document.getElementById('set-mk350').value = state.settings.mikrotikPrice350 || 350; document.getElementById('set-mk400').value = state.settings.mikrotikPrice400 || 400; document.getElementById('set-vat').value = state.settings.vatRate ?? 5;
+      document.getElementById('set-ssid').value = state.settings.routerSsid || 'WiFi Shop Hotspot';
+      document.getElementById('set-rpass').value = state.settings.routerPass || 'WS@2026Free'; document.getElementById('set-cloud-url').value = state.settings.cloudDbUrl || ''; document.getElementById('set-router-api').value = state.settings.routerApiUrl || ''; document.getElementById('set-bkash-api').value = state.settings.bkashApiUrl || ''; document.getElementById('set-google-cid').value = state.settings.googleClientId || ''; document.getElementById('set-auto-bkash').checked = Boolean(state.settings.autoBkashVerify);
+
+      document.getElementById('orders-body').innerHTML = state.payments.length === 0
+        ? '<tr><td colspan="5" class="py-5 text-center text-slate-400">কোনো অর্ডার নেই।</td></tr>'
+        : state.payments.map(p => `
+          <tr>
+            <td class="py-2 pr-4"><div class="font-bold">${p.name}</div><div class="text-xs text-slate-500">${p.phone}</div></td>
+            <td class="py-2 pr-4 text-xs">${p.plan} (৳${p.price})</td>
+            <td class="py-2 pr-4 font-inter font-bold text-pink-600">${p.trxid}</td>
+            <td class="py-2 pr-4 text-xs font-bold ${p.status === 'Approved' ? 'text-[#14a800]' : 'text-amber-600'}">${p.status === 'Approved' ? 'অনুমোদিত' : 'যাচাই বাকি'}</td>
+            <td class="py-2 text-right space-x-1">${p.status !== 'Approved' ? `<button type="button" data-app="${p.id}" class="app-btn px-3 py-1 rounded-full up-green text-white text-xs font-bold">Approve</button>` : `<span class="text-xs font-inter font-bold">${p.issuedCode || ''}</span>`}<button type="button" data-del="${p.id}" class="del-btn px-2 py-1 rounded-full bg-rose-50 text-rose-600 text-xs font-bold">মুছুন</button></td>
+          </tr>`).join('');
+
+      document.getElementById('coupons-list').innerHTML = state.coupons.map(c => `
+        <div class="px-3 py-1.5 rounded-full border text-xs font-bold flex items-center gap-2 ${c.active ? 'bg-emerald-50 border-emerald-200 text-[#108a00]' : 'bg-slate-100 border-slate-200 text-slate-400'}">
+          <span class="font-inter">${c.code} (${c.days} দিন)</span>
+          <button type="button" data-tc="${c.code}" class="toggle-coup-btn underline">${c.active ? 'বন্ধ' : 'চালু'}</button>
+        </div>`).join('');
+
+      document.getElementById('users-expiry-body').innerHTML = state.users.length === 0
+        ? '<tr><td colspan="4" class="py-5 text-center text-slate-400">এখনো কোনো ইউজার লগইন করেনি।</td></tr>'
+        : state.users.map(u => `
+          <tr>
+            <td class="py-2.5 pr-4"><div class="font-bold text-slate-900">${u.name}</div><div class="text-xs text-slate-500 font-inter">${u.id}</div></td>
+            <td class="py-2.5 pr-4 text-xs">${u.activePlan || 'নেই'}</td>
+            <td class="py-2.5 pr-4 text-xs font-bold ${remDays(u) > 0 ? 'text-[#14a800]' : 'text-rose-600'}">${remDays(u) > 0 ? remDays(u) + ' দিন বাকি' : 'মেয়াদ নেই / লকড'}</td>
+            <td class="py-2.5 text-right space-x-1">
+              <button type="button" data-u15="${u.id}" class="u15-btn px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">১৫ দিন</button>
+              <button type="button" data-u30="${u.id}" class="u30-btn px-2.5 py-1 rounded-full up-green text-white text-xs font-bold">৩০ দিন</button>
+              <button type="button" data-uwa="${u.id}" class="uwa-btn px-2.5 py-1 rounded-full bg-emerald-50 text-[#108a00] text-xs font-bold">রিমাইন্ডার</button>
+              <button type="button" data-ulock="${u.id}" class="ulock-btn px-2.5 py-1 rounded-full bg-rose-50 text-rose-600 text-xs font-bold">লক</button>
+            </td>
+          </tr>`).join('');
+
+      document.getElementById('adm-vouchers-body').innerHTML = state.vouchers.map(v => `
+        <tr><td class="py-2 pr-4 font-inter font-bold">${v.code}</td><td class="py-2 pr-4 text-xs">${v.pkg}</td><td class="py-2 pr-4 text-xs font-inter">${v.speed}</td>
+        <td class="py-2 text-right"><button type="button" data-vdel="${v.id}" class="vdel-btn px-2.5 py-1 rounded-full bg-rose-50 text-rose-600 text-xs font-bold">মুছুন</button></td></tr>`).join('');
+    }
+
+    document.getElementById('owner-login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const h = await sha256(document.getElementById('owner-pin').value.trim());
+      if (h === OWNER_HASH) {
+        document.getElementById('owner-login-screen').classList.add('hidden');
+        document.getElementById('owner-dashboard').classList.remove('hidden');
+        e.target.reset(); renderAll(); toast('স্বাগতম ওনার!');
+      } else toast('ভুল পিন!', true);
+    });
+    document.getElementById('go-main-site-btn').addEventListener('click', () => { window.location.href = '/'; });
+    document.getElementById('owner-logout-btn').addEventListener('click', () => {
+      document.getElementById('owner-dashboard').classList.add('hidden');
+      document.getElementById('owner-login-screen').classList.remove('hidden');
+    });
+
+    document.querySelectorAll('.adm-tab').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('.adm-tab').forEach(b => b.className = 'adm-tab w-full text-left px-3.5 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100');
+      btn.className = 'adm-tab w-full text-left px-3.5 py-2.5 rounded-xl bg-emerald-50 text-[#108a00]';
+      document.querySelectorAll('.adm-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + btn.getAttribute('data-tab')).classList.remove('hidden');
+    }));
+
+    document.getElementById('orders-body').addEventListener('click', (e) => {
+      const app = e.target.closest('.app-btn');
+      if (app) {
+        const p = state.payments.find(x => x.id === Number(app.getAttribute('data-app')));
+        if (p) {
+          p.status = 'Approved';
+          p.issuedCode = `WS-${Math.floor(1000 + Math.random() * 9000)}-BK`;
+          const days = p.price >= 200 ? 30 : 15;
+          const exp = Date.now() + days * 24 * 60 * 60 * 1000;
+          state.vouchers.unshift({ id: Date.now(), code: p.issuedCode, pkg: p.plan, price: p.price, speed: days === 30 ? '20 Mbps' : '10 Mbps', method: 'bKash' });
+          const u = state.users.find(x => x.id === p.userId) || state.currentUser;
+          if (u) { u.activePlan = p.plan; u.expiresAt = exp; if (state.currentUser && state.currentUser.id === u.id) state.currentUser = u; }
+          saveState(); renderAll(); toast(`অনুমোদিত (${days} দিন)! কোড: ${p.issuedCode}`);
+        }
+      }
+      const del = e.target.closest('.del-btn');
+      if (del) { state.payments = state.payments.filter(x => x.id !== Number(del.getAttribute('data-del'))); saveState(); renderAll(); }
+    });
+
+    document.getElementById('create-coupon-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const code = document.getElementById('new-coupon-code').value.trim().toUpperCase();
+      const days = Math.min(30, Math.max(1, Number(document.getElementById('new-coupon-days').value) || 30));
+      state.coupons.unshift({ code, days, active: true, redeemedBy: [] });
+      saveState(); renderAll(); e.target.reset(); toast(`নতুন কুপন (${code} - ${days} দিন) তৈরি হয়েছে!`);
+    });
+    document.getElementById('coupons-list').addEventListener('click', (e) => {
+      const b = e.target.closest('.toggle-coup-btn');
+      if (b) { const c = state.coupons.find(x => x.code === b.getAttribute('data-tc')); if (c) { c.active = !c.active; saveState(); renderAll(); } }
+    });
+    document.getElementById('users-expiry-body').addEventListener('click', (e) => {
+      const setPlan = (uid, days, label) => {
+        const u = state.users.find(x => x.id === uid);
+        if (!u) return;
+        u.activePlan = label;
+        u.expiresAt = days ? Date.now() + days * 24 * 60 * 60 * 1000 : null;
+        if (state.currentUser && state.currentUser.id === u.id) state.currentUser = u;
+        saveState(); renderAll(); toast(days ? `${uid} -> ${days} দিন সক্রিয়` : `${uid} লক করা হয়েছে`);
+      };
+      const wid = e.target.closest('.uwa-btn')?.getAttribute('data-uwa');
+      if (wid) {
+        const u = state.users.find(x => x.id === wid);
+        if (u) {
+          const d = remDays(u);
+          const msg = encodeURIComponent(`প্রিয় ${u.name}, আপনার WiFi Shop প্ল্যানের মেয়াদ আর ${d} দিন বাকি। দ্রুত রিনিউ করতে সাইটে ভিজিট করুন।`);
+          try { window.open(`https://wa.me/88${state.settings.whatsappNumber || '01303978110'}?text=${msg}`, '_blank', 'noopener'); } catch (err) {}
+          toast(`${u.name}-এর মেয়াদ রিমাইন্ডার প্রস্তুত!`);
+        }
+        return;
+      }
+      if (e.target.closest('.u15-btn')) setPlan(e.target.closest('.u15-btn').getAttribute('data-u15'), 15, 'স্ট্যান্ডার্ড প্ল্যান (১৫ দিন)');
+      if (e.target.closest('.u30-btn')) setPlan(e.target.closest('.u30-btn').getAttribute('data-u30'), 30, 'প্রো প্ল্যান (১ মাস)');
+      if (e.target.closest('.ulock-btn')) setPlan(e.target.closest('.ulock-btn').getAttribute('data-ulock'), 0, null);
+    });
+
+    document.getElementById('adm-add-voucher').addEventListener('click', () => {
+      const code = `WS-${Math.floor(1000 + Math.random() * 9000)}-OWN`;
+      state.vouchers.unshift({ id: Date.now(), code, pkg: '১ মাস প্রো (৳২০০)', price: 200, speed: '20 Mbps', method: 'Owner' });
+      saveState(); renderAll(); toast(`ভাউচার তৈরি: ${code}`);
+    });
+    document.getElementById('adm-vouchers-body').addEventListener('click', (e) => {
+      const d = e.target.closest('.vdel-btn');
+      if (d) { state.vouchers = state.vouchers.filter(v => v.id !== Number(d.getAttribute('data-vdel'))); saveState(); renderAll(); }
+    });
+
+    document.getElementById('settings-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.settings.bkashNumber = document.getElementById('set-bkash').value.trim(); state.settings.bkashPaymentLink = document.getElementById('set-bkash-link').value.trim() || 'https://www.bkash.com/en/products-services/payment-link';
+      state.settings.whatsappNumber = document.getElementById('set-wa').value.trim();
+      state.settings.price150 = Number(document.getElementById('set-p150').value) || 150;
+      state.settings.price200 = Number(document.getElementById('set-p200').value) || 200; state.settings.mikrotikPrice350 = Number(document.getElementById('set-mk350').value) || 350; state.settings.mikrotikPrice400 = Number(document.getElementById('set-mk400').value) || 400; state.settings.vatRate = Number(document.getElementById('set-vat').value) ?? 5;
+      state.settings.routerSsid = document.getElementById('set-ssid').value.trim();
+      state.settings.routerPass = document.getElementById('set-rpass').value.trim(); state.settings.cloudDbUrl = document.getElementById('set-cloud-url').value.trim(); state.settings.routerApiUrl = document.getElementById('set-router-api').value.trim(); state.settings.bkashApiUrl = document.getElementById('set-bkash-api').value.trim(); state.settings.googleClientId = document.getElementById('set-google-cid').value.trim(); state.settings.autoBkashVerify = document.getElementById('set-auto-bkash').checked;
+      saveState(); renderAll(); toast('সেটিংস সেভ হয়েছে!');
+    });
+
+    document.getElementById('fill-sample-sms').addEventListener('click', () => {
+      const p = state.payments.find(x => x.status !== 'Approved');
+      document.getElementById('sms-input').value = `You have received Tk ${p ? p.price : 200}.00 from ${p ? p.phone : '01711223344'}. TrxID ${p ? p.trxid : 'BKA9M41PQ'}`;
+    });
+    document.getElementById('verify-sms-btn').addEventListener('click', () => {
+      const sms = document.getElementById('sms-input').value.trim();
+      const m = sms.match(/TrxID\s*[:\s]?\s*([A-Z0-9]{6,15})/i);
+      const box = document.getElementById('ai-res'); box.classList.remove('hidden');
+      if (!m) { box.className = 'rounded-xl p-3 text-xs font-medium bg-rose-50 text-rose-600'; box.textContent = 'TrxID পাওয়া যায়নি।'; return; }
+      const trx = m[1].toUpperCase();
+      const amtMatch = sms.match(/Tk\s*([0-9.,]+)/i);
+      const amt = amtMatch ? parseFloat(amtMatch[1].replace(/,/g, '')) : 200;
+      state.verifiedTrxIds = state.verifiedTrxIds || [];
+      if (!state.verifiedTrxIds.some(t => t.trxid === trx)) state.verifiedTrxIds.push({ trxid: trx, amount: amt, verifiedAt: Date.now() });
+      saveState();
+      const p = state.payments.find(x => x.trxid.toUpperCase() === trx);
+      if (!p) { box.className = 'rounded-xl p-3 text-xs font-medium bg-rose-50 text-rose-600'; box.textContent = `TrxID (${m[1]}) মেলেনি।`; return; }
+      p.status = 'Approved'; p.issuedCode = `WS-${Math.floor(1000 + Math.random() * 9000)}-AI`;
+      const days = p.price >= 200 ? 30 : 15;
+      state.vouchers.unshift({ id: Date.now(), code: p.issuedCode, pkg: p.plan, price: p.price, speed: '20 Mbps', method: 'bKash' });
+      saveState(); renderAll();
+      box.className = 'rounded-xl p-3 text-xs font-medium bg-emerald-50 text-[#108a00]';
+      box.textContent = `AI ভেরিফাই সফল (${days} দিন)! কোড: ${p.issuedCode}`;
+    });
+
+    document.getElementById('wa-report-btn').addEventListener('click', () => {
+      const rev = state.payments.filter(p => p.status === 'Approved').reduce((s, p) => s + (Number(p.price) || 0), 0);
+      const msg = encodeURIComponent(`WiFi Shop Owner রিপোর্ট:\nআয়: ৳${rev}\nইউজার: ${state.users.length}\nপেন্ডিং: ${state.payments.filter(p => p.status !== 'Approved').length}`);
+      window.open(`https://wa.me/88${state.settings.whatsappNumber}?text=${msg}`, '_blank', 'noopener');
+    });
+    let vatFilter = 'all';
+    function getDueDays(u) {
+      if (!u || u.vatPaid || !(Number(u.vatDueAmount) > 0) || !u.vatDueSince) return 0;
+      return Math.max(0, Math.floor((Date.now() - u.vatDueSince) / (24 * 60 * 60 * 1000)));
+    }
+    function runAiVatAudit(silent = false) {
+      let count = 0;
+      state.users.forEach(u => {
+        const d = getDueDays(u);
+        if (d > 30 && !u.blocked) {
+          u.blocked = true;
+          u.activePlan = null;
+          u.expiresAt = null;
+          u.blockReason = `AI অটো-ব্লক: ${d} দিন ধরে ভাউচার VAT বকেয়া (১ মাসের বেশি)`;
+          count++;
+        }
+      });
+      if (state.currentUser) {
+        const l = state.users.find(u => u.id === state.currentUser.id);
+        if (l) state.currentUser = l;
+      }
+      if (count > 0) saveState();
+      if (!silent) toast(count > 0 ? `AI অটো-ব্লক: ${count}টি ১+ মাসের বকেয়া আইডি ব্লক হয়েছে!` : '১ মাসের বেশি বকেয়া কোনো নতুন আইডি নেই।');
+      return count;
+    }
+    function renderVatUsers() {
+      const rs = state.resellerSales || [];
+      const rsEl = document.getElementById('adm-reseller-summary');
+      if (rsEl) rsEl.textContent = `রিসেলার বিক্রি: ${rs.length}টি (৳${rs.reduce((s, x) => s + (Number(x.price) || 0), 0)})`;
+      const tbody = document.getElementById('vat-users-body');
+      if (!tbody) return;
+      const list = state.users.filter(u => {
+        const d = getDueDays(u);
+        if (vatFilter === 'paid') return Boolean(u.vatPaid) && !u.blocked;
+        if (vatFilter === 'unpaid') return !u.vatPaid && (Number(u.vatDueAmount) > 0 || !u.vatPaid);
+        if (vatFilter === 'blocked') return Boolean(u.blocked) || d > 30;
+        return true;
+      });
+      tbody.innerHTML = list.length === 0
+        ? '<tr><td colspan="5" class="py-5 text-center text-slate-400">এই ফিল্টারে কোনো ইউজার নেই।</td></tr>'
+        : list.map(u => {
+          const d = getDueDays(u);
+          const due = Number(u.vatDueAmount || 0).toFixed(2);
+          const paidTotal = Number(u.vatPaidTotal || 0).toFixed(2);
+          const statusBadge = u.blocked
+            ? '<span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 text-xs font-bold">ব্লকড</span>'
+            : (u.vatPaid ? '<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-[#108a00] text-xs font-bold">VAT দিয়েছে</span>'
+              : '<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">VAT দেয়নি</span>');
+          return `
+            <tr>
+              <td class="py-2.5 pr-4"><div class="font-bold text-slate-900">${u.name}</div><div class="text-xs text-slate-500 font-inter">${u.id}</div></td>
+              <td class="py-2.5 pr-4">${statusBadge}</td>
+              <td class="py-2.5 pr-4 text-xs font-inter"><div>বকেয়া: <strong class="text-rose-600">৳${due}</strong></div><div class="text-slate-500">পরিশোধিত: ৳${paidTotal}</div></td>
+              <td class="py-2.5 pr-4 text-xs font-bold ${d > 30 ? 'text-rose-600' : 'text-slate-600'}">${d > 0 ? d + ' দিন বকেয়া' : 'বকেয়া নেই'}</td>
+              <td class="py-2.5 text-right space-x-1">
+                <button type="button" data-vpaid="${u.id}" class="vpaid-btn px-2.5 py-1 rounded-full up-green text-white text-xs font-bold">দিয়েছে</button>
+                <button type="button" data-vblock="${u.id}" class="vblock-btn px-2.5 py-1 rounded-full ${u.blocked ? 'bg-slate-800 text-white' : 'bg-rose-100 text-rose-700'} text-xs font-bold">${u.blocked ? 'আনব্লক' : 'ব্লক'}</button>
+                <button type="button" data-vtest35="${u.id}" class="vtest35-btn px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">+৩৫ দিন টেস্ট</button>
+              </td>
+            </tr>`;
+        }).join('');
+    }
+    document.getElementById('run-ai-vat-audit-btn').addEventListener('click', () => { runAiVatAudit(false); renderAll(); });
+    document.querySelectorAll('.vat-filter-btn').forEach(b => b.addEventListener('click', () => {
+      vatFilter = b.getAttribute('data-vfilter');
+      document.querySelectorAll('.vat-filter-btn').forEach(x => {
+        x.className = x === b ? 'vat-filter-btn px-3.5 py-1.5 rounded-full bg-slate-900 text-white text-xs font-bold' : 'vat-filter-btn px-3.5 py-1.5 rounded-full bg-white border border-slate-300 text-slate-700 text-xs font-bold';
+      });
+      renderVatUsers();
+    }));
+    document.getElementById('vat-users-body').addEventListener('click', (e) => {
+      const pid = e.target.closest('.vpaid-btn')?.getAttribute('data-vpaid');
+      if (pid) {
+        const u = state.users.find(x => x.id === pid);
+        if (u) {
+          u.vatPaidTotal = Number(((u.vatPaidTotal || 0) + (Number(u.vatDueAmount) || 0)).toFixed(2));
+          u.vatDueAmount = 0; u.vatPaid = true; u.vatDueSince = null; u.vatLastPaidAt = Date.now();
+          u.blocked = false; u.blockReason = '';
+          if (state.currentUser?.id === u.id) state.currentUser = u;
+          saveState(); renderAll(); toast(`${u.name} — VAT পরিশোধিত ও আনব্লক করা হয়েছে!`);
+        }
+        return;
+      }
+      const bid = e.target.closest('.vblock-btn')?.getAttribute('data-vblock');
+      if (bid) {
+        const u = state.users.find(x => x.id === bid);
+        if (u) {
+          u.blocked = !u.blocked;
+          u.blockReason = u.blocked ? 'অ্যাডমিন কর্তৃক ব্লক করা হয়েছে' : '';
+          if (u.blocked) { u.activePlan = null; u.expiresAt = null; }
+          if (state.currentUser?.id === u.id) state.currentUser = u;
+          saveState(); renderAll(); toast(`${u.name} — ${u.blocked ? 'ব্লক করা হয়েছে' : 'আনব্লক করা হয়েছে'}!`);
+        }
+        return;
+      }
+      const tid = e.target.closest('.vtest35-btn')?.getAttribute('data-vtest35');
+      if (tid) {
+        const u = state.users.find(x => x.id === tid);
+        if (u) {
+          u.vatPaid = false;
+          if (!(Number(u.vatDueAmount) > 0)) u.vatDueAmount = 50;
+          u.vatDueSince = Date.now() - 35 * 24 * 60 * 60 * 1000;
+          u.blocked = false;
+          runAiVatAudit(true);
+          saveState(); renderAll(); toast(`${u.name}-এ ৩৫ দিনের বকেয়া দেখিয়ে AI অটো-ব্লক টেস্ট করা হয়েছে!`);
+        }
+      }
+    });
+    runAiVatAudit(true);
+    renderAll();
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = filename; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+    document.getElementById('dl-csv-vouchers-btn').addEventListener('click', () => {
+      const vr = Number(state.settings.vatRate ?? 5);
+      const rows = [['Code', 'Package', 'Price', 'VAT', 'Speed', 'Method']];
+      state.vouchers.forEach(v => rows.push([v.code, v.pkg, v.price, ((v.price * vr) / 100).toFixed(2), v.speed, v.method]));
+      const csv = '\uFEFF' + rows.map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(',')).join('\n');
+      downloadFile('wifi_shop_vouchers_report.csv', csv, 'text/csv;charset=utf-8;');
+      toast('ভাউচার Excel (CSV) রিপোর্ট ডাউনলোড হয়েছে!');
+    });
+    document.getElementById('dl-csv-users-btn').addEventListener('click', () => {
+      const rows = [['User ID', 'Name', 'Provider', 'Plan', 'Remaining Days', 'VAT Paid', 'VAT Due', 'Blocked']];
+      state.users.forEach(u => rows.push([u.id, u.name, u.provider, u.activePlan || 'None', remDays(u), u.vatPaid ? 'Yes' : 'No', u.vatDueAmount || 0, u.blocked ? 'Yes' : 'No']));
+      const csv = '\uFEFF' + rows.map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(',')).join('\n');
+      downloadFile('wifi_shop_users_vat_report.csv', csv, 'text/csv;charset=utf-8;');
+      toast('ইউজার ও VAT Excel (CSV) রিপোর্ট ডাউনলোড হয়েছে!');
+    });
+    document.getElementById('dl-captive-btn').addEventListener('click', () => {
+      const tpl = `<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WiFi Shop Login</title></head><body style="font-family:sans-serif;background:#f1f5f9;display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0"><form name="login" action="$(link-login-only)" method="post" style="background:#fff;padding:24px;border-radius:16px;max-width:360px;width:100%;box-shadow:0 8px 24px rgba(0,0,0,0.08)"><h2 style="margin:0 0 10px;color:#14a800">WiFi Shop Hotspot</h2><input type="hidden" name="dst" value="$(link-orig)"><input name="username" placeholder="ভাউচার কোড দিন" required style="width:100%;padding:10px;margin-bottom:10px;border:1px solid #cbd5e1;border-radius:8px;box-sizing:border-box"><input name="password" type="password" placeholder="পাসওয়ার্ড (ঐচ্ছিক)" style="width:100%;padding:10px;margin-bottom:12px;border:1px solid #cbd5e1;border-radius:8px;box-sizing:border-box"><button type="submit" style="width:100%;padding:11px;border:0;border-radius:999px;background:#14a800;color:#fff;font-weight:700">কানেক্ট করুন</button><p style="font-size:12px;color:#64748b;text-align:center;margin-top:12px">WhatsApp: 01303978110</p></form></body></html>`;
+      downloadFile('login.html', tpl, 'text/html;charset=utf-8;');
+      toast('MikroTik/OpenWrt ক্যাপটিভ পোর্টাল (login.html) ডাউনলোড হয়েছে!');
+    });
+    document.getElementById('test-cloud-btn').addEventListener('click', async () => {
+      const url = document.getElementById('set-cloud-url').value.trim();
+      if (!url || !url.startsWith('https://')) { toast('সঠিক https:// Firebase URL দিন!', true); return; }
+      const endpoint = url.endsWith('.json') ? url : `${url.replace(/\/$/, '')}/wifi_shop_state.json`;
+      try {
+        const res = await fetch(endpoint, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(state) });
+        if (res.ok) toast('ক্লাউড ডাটাবেস কানেকশন সফল! এখন সব ফোনে অটো সিঙ্ক হবে।');
+        else toast('ক্লাউড সার্ভারে কানেক্ট করা যায়নি (HTTP ' + res.status + ')', true);
+      } catch (err) {
+        toast('ক্লাউড URL-এ সংযোগ ব্যর্থ হয়েছে। Firebase Rules চেক করুন।', true);
+      }
+    });
+    pullCloudState();
+  </script>
+</body>
+</html>

@@ -228,7 +228,7 @@
       activeUsers: saved?.activeUsers ?? 18,
       aiLogs: saved?.aiLogs || [],
       currentUser: saved?.currentUser || null,
-      settings: saved?.settings || { bkashNumber: '01763643837', bkashPaymentLink: 'https://www.bkash.com/en/products-services/payment-link', whatsappNumber: '01303978110', price150: 150, price200: 200, mikrotikPrice350: 350, mikrotikPrice400: 400, vatRate: 5, routerSsid: 'WiFi Shop Hotspot', routerPass: 'WS@2026Free', cloudDbUrl: '', routerApiUrl: '', bkashApiUrl: '', googleClientId: '', autoBkashVerify: false }
+      settings: saved?.settings || { bkashNumber: '01763643837', bkashPaymentLink: 'https://www.bkash.com/en/products-services/payment-link', whatsappNumber: '01303978110', price150: 150, price200: 200, mikrotikPrice350: 350, mikrotikPrice400: 400, vatRate: 5, routerSsid: 'WiFi Shop Hotspot', routerPass: 'WS@2026Free', cloudDbUrl: 'https://wifi-shop-bd-default-rtdb.asia-southeast1.firebasedatabase.app', routerApiUrl: '', bkashApiUrl: '', googleClientId: '978126732689-gg2qtrpebreldvvaf2ln8n6fmh4p9l99.apps.googleusercontent.com', autoBkashVerify: false }
     };
     async function pullCloudState() {
       const url = (state.settings?.cloudDbUrl || '').trim();

@@ -195,15 +195,12 @@
 
         <form id="gate-continue-form" class="space-y-3">
           <input id="gate-email-input" type="text" required placeholder="Email address or phone number" class="w-full rounded-full border border-slate-300 px-4 py-3 text-sm focus:outline-none focus:border-slate-900 font-inter" />
-          <div id="gate-extra-fields" class="hidden space-y-2.5">
+          <div id="gate-extra-fields" class="space-y-2.5">
             <input id="gate-name-input" type="text" placeholder="আপনার নাম (ঐচ্ছিক)" class="w-full rounded-full border border-slate-300 px-4 py-2.5 text-sm" />
             <input id="gate-ref-input" type="text" placeholder="রেফারেল কোড (ঐচ্ছিক — ৩ দিন বোনাস)" class="w-full rounded-full border border-slate-300 px-4 py-2.5 text-sm font-inter uppercase" />
           </div>
           <button type="submit" class="w-full py-3 rounded-full bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition-colors">Continue</button>
         </form>
-        <div class="text-center">
-          <button id="gate-toggle-extra-btn" type="button" class="text-[11px] text-slate-500 hover:text-[#14a800] font-medium">নাম বা রেফারেল কোড যোগ করতে চান?</button>
-        </div>
       </div>
     </div>
   </section>
@@ -712,6 +709,7 @@
           <input id="reg-name" type="text" required placeholder="আপনার পূর্ণ নাম" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
           <input id="reg-email" type="text" required placeholder="Gmail বা মোবাইল নম্বর" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
           <input id="reg-pass" type="password" required placeholder="নতুন পাসওয়ার্ড দিন" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          <input id="reg-ref-input" type="text" placeholder="রেফারেল কোড (ঐচ্ছিক — ৩ দিন বোনাস)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-inter uppercase" />
           <button type="submit" class="w-full py-2.5 rounded-full up-green text-white font-bold text-sm">রেজিস্ট্রেশন সম্পন্ন করুন</button>
         </form>
       </div>
@@ -782,6 +780,7 @@
       <form id="sc-form" class="space-y-2.5">
         <input id="sc-name" type="text" required placeholder="আপনার নাম (যেমন: ফাহিম আহমেদ)" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
         <input id="sc-id" type="text" required placeholder="আপনার আসল Gmail (যেমন: name@gmail.com)" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-inter" />
+        <input id="sc-ref-input" type="text" placeholder="রেফারেল কোড (ঐচ্ছিক — ৩ দিন বোনাস)" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-inter uppercase" />
         <button type="submit" class="w-full py-2.5 rounded-full up-green text-white font-bold text-sm">সেভ ও লগইন করুন</button>
       </form>
     </div>
@@ -1221,6 +1220,7 @@
         const payload = JSON.parse(atob(resp.credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
         const existing = state.users.find(u => u.id.toLowerCase() === payload.email.toLowerCase());
         const user = existing || { id: payload.email, name: payload.name || payload.email, provider: 'Google', activePlan: null, expiresAt: null, couponUsed: null, refCode: makeRefCode(payload.email), referralCount: 0 };
+        if (!existing && window.__pendingRefCode) applyReferralOnSignup(user, window.__pendingRefCode);
         completeSocialLogin(user);
       } catch (err) {
         showToast('Google লগইন ডেটা পড়া যায়নি, আবার চেষ্টা করুন।');
@@ -1253,8 +1253,10 @@
       e.preventDefault();
       const name = document.getElementById('sc-name').value.trim();
       const id = document.getElementById('sc-id').value.trim();
+      const ref = (document.getElementById('sc-ref-input')?.value || window.__pendingRefCode || '').trim();
       const existing = state.users.find(u => u.id.toLowerCase() === id.toLowerCase());
       const user = existing || { id, name, provider: activeSocialProvider, activePlan: null, expiresAt: null, couponUsed: null, refCode: makeRefCode(id), referralCount: 0 };
+      if (!existing && ref) applyReferralOnSignup(user, ref);
       completeSocialLogin(user);
       e.target.reset();
     });
@@ -1268,14 +1270,11 @@
       inp.placeholder = 'আপনার মোবাইল নম্বর লিখুন (01...)';
       inp.focus();
     });
-    document.getElementById('gate-toggle-extra-btn').addEventListener('click', () => {
-      document.getElementById('gate-extra-fields').classList.toggle('hidden');
-    });
     document.getElementById('gate-continue-form').addEventListener('submit', (e) => {
       e.preventDefault();
       const id = document.getElementById('gate-email-input').value.trim();
       const name = document.getElementById('gate-name-input').value.trim() || id.split('@')[0];
-      const ref = document.getElementById('gate-ref-input').value.trim();
+      const ref = (document.getElementById('gate-ref-input').value || window.__pendingRefCode || '').trim();
       registerNewUser(name, id, '', ref);
       e.target.reset();
     });
@@ -1283,6 +1282,28 @@
     function makeRefCode(id) {
       const clean = (id || 'USER').replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 6) || 'WIFI';
       return `REF-${clean}`;
+    }
+    function applyReferralOnSignup(user, refCode) {
+      const cleanRef = (refCode || '').trim().toUpperCase();
+      if (!cleanRef) return false;
+      const referrer = state.users.find(u => (u.refCode || makeRefCode(u.id)).toUpperCase() === cleanRef);
+      if (!referrer) {
+        showToast(`রেফারেল কোড "${cleanRef}" পাওয়া যায়নি, তবে অ্যাকাউন্ট তৈরি হয়েছে।`, 'error');
+        return false;
+      }
+      if (referrer.id.toLowerCase() === user.id.toLowerCase()) {
+        showToast('নিজের রেফারেল কোড নিজে ব্যবহার করা যাবে না।', 'error');
+        return false;
+      }
+      referrer.referralCount = (referrer.referralCount || 0) + 1;
+      const baseExp = (referrer.expiresAt && referrer.expiresAt > Date.now()) ? referrer.expiresAt : Date.now();
+      referrer.expiresAt = baseExp + 3 * 86400000;
+      if (!referrer.activePlan) referrer.activePlan = 'রেফারেল বোনাস';
+      user.activePlan = 'রেফারেল স্বাগতম (৩ দিন)';
+      user.expiresAt = Date.now() + 3 * 86400000;
+      user.referredBy = referrer.id;
+      showToast(`রেফারেল বোনাস! আপনি ও ${referrer.name} উভয়ই +৩ দিন ফ্রি পেয়েছেন।`);
+      return true;
     }
     function registerNewUser(name, id, pass, refCode = '') {
       const existing = state.users.find(u => u.id.toLowerCase() === id.toLowerCase());
@@ -1294,19 +1315,9 @@
       }
       const myRef = makeRefCode(id);
       const user = { id, name, pass: pass || '', provider: 'Registered', activePlan: null, expiresAt: null, couponUsed: null, refCode: myRef, referralCount: 0 };
-      if (refCode) {
-        const referrer = state.users.find(u => (u.refCode || makeRefCode(u.id)).toUpperCase() === refCode.trim().toUpperCase());
-        if (referrer) {
-          referrer.referralCount = (referrer.referralCount || 0) + 1;
-          const baseExp = (referrer.expiresAt && referrer.expiresAt > Date.now()) ? referrer.expiresAt : Date.now();
-          referrer.expiresAt = baseExp + 3 * 86400000;
-          if (!referrer.activePlan) referrer.activePlan = 'রেফারেল বোনাস';
-          user.activePlan = 'রেফারেল স্বাগতম (৩ দিন)';
-          user.expiresAt = Date.now() + 3 * 86400000;
-        }
-      }
+      const refApplied = refCode ? applyReferralOnSignup(user, refCode) : false;
       state.currentUser = user; upsertUserRecord(user); saveState(); updateAuthUI();
-      showToast(`স্বাগতম ${name}! রেজিস্ট্রেশন সম্পন্ন হয়েছে এবং লগইন সেভ আছে।`);
+      if (!refApplied) showToast(`স্বাগতম ${name}! রেজিস্ট্রেশন সম্পন্ন হয়েছে এবং লগইন সেভ আছে।`);
     }
 
 
@@ -1316,7 +1327,8 @@
       registerNewUser(
         document.getElementById('reg-name').value.trim(),
         document.getElementById('reg-email').value.trim(),
-        document.getElementById('reg-pass').value.trim()
+        document.getElementById('reg-pass').value.trim(),
+        (document.getElementById('reg-ref-input')?.value || window.__pendingRefCode || '').trim()
       );
       authModal.classList.add('hidden');
       e.target.reset();
@@ -1331,6 +1343,10 @@
       e.preventDefault();
       if (!state.currentUser) { showToast('কুপন ব্যবহারের আগে লগইন করুন।', 'error'); openAuthModal(); return; }
       const code = document.getElementById('redeem-coupon-input').value.trim().toUpperCase();
+      if (code.startsWith('REF-')) {
+        showToast('এটি রেফারেল কোড (কুপন নয়)! নতুন অ্যাকাউন্ট রেজিস্ট্রেশনের সময় "রেফারেল কোড" ঘরে এটি দিন—দুজনেই +৩ দিন ফ্রি পাবেন।', 'error');
+        return;
+      }
       const coupon = state.coupons.find(c => c.code.toUpperCase() === code && c.active);
       if (!coupon) { showToast('অবৈধ বা মেয়াদোত্তীর্ণ কুপন কোড! প্ল্যান কিনুন।', 'error'); return; }
       if (coupon.redeemedBy && coupon.redeemedBy.includes(state.currentUser.id)) {
@@ -1871,9 +1887,27 @@
     runAiVatAudit();
     renderModalBkashQR();
     updateAuthUI(); renderVouchers(); renderReseller(); generatePrintCards(); updateCalc(); renderQR(); renderRouters();
+    (function prefillReferralFromUrl() {
+      try {
+        const refParam = new URLSearchParams(window.location.search).get('ref');
+        if (refParam) {
+          const clean = refParam.trim().toUpperCase();
+          window.__pendingRefCode = clean;
+          ['gate-ref-input', 'reg-ref-input', 'sc-ref-input'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = clean;
+          });
+        }
+      } catch (e) {}
+    })();
     document.getElementById('copy-ref-btn').addEventListener('click', () => {
       const rc = state.currentUser?.refCode || makeRefCode(state.currentUser?.id);
-      copyText(rc);
+      const base = (window.location.origin && window.location.origin !== 'null' && window.location.protocol.startsWith('http'))
+        ? `${window.location.origin}${window.location.pathname}`
+        : 'https://wifi-shop-bd.netlify.app/';
+      const inviteUrl = `${base}?ref=${encodeURIComponent(rc)}`;
+      copyText(inviteUrl);
+      showToast(`রেফারেল লিংক ও কোড (${rc}) কপি হয়েছে! নতুন বন্ধু এই লিংকে রেজিস্ট্রেশন করলে দুজনেই +৩ দিন ফ্রি পাবেন।`);
     });
     const zones = [
       { name: 'বাজার মোড় জোন', router: 'MikroTik hEX', users: 34, load: '42 Mbps', online: true },

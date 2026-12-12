@@ -85,13 +85,31 @@
 
       <!-- Tab: Orders & AI Verifier -->
       <div id="tab-orders" class="adm-panel space-y-6">
-        <div class="up-card rounded-2xl p-6 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-base font-bold text-slate-900">AI bKash SMS ভেরিফায়ার</h3>
-            <button id="fill-sample-sms" type="button" class="px-3 py-1 rounded-lg bg-slate-100 text-xs font-bold text-slate-700">স্যাম্পল SMS</button>
+        <div class="up-card rounded-2xl p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">AI bKash SMS ভেরিফায়ার ও অটো-রিসিভার</h3>
+              <p class="text-[11px] text-slate-500">ফোন থেকে অটো-সিঙ্ক অথবা একসাথে একাধিক bKash SMS পেস্ট করে TrxID ভেরিফাই করুন (<span id="verified-trx-count" class="font-bold text-[#108a00]">0</span>টি TrxID সেভ আছে)</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="sync-bkash-inbox-btn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs font-bold text-[#108a00]">ফোন SMS সিঙ্ক ও অটো-অ্যাপ্রুভ</button>
+              <button id="fill-sample-sms" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 text-xs font-bold text-slate-700">স্যাম্পল SMS</button>
+            </div>
           </div>
-          <textarea id="sms-input" rows="2" placeholder="ফোনে আসা bKash SMS এখানে পেস্ট করুন..." class="w-full rounded-xl border border-slate-300 p-3 text-xs"></textarea>
-          <button id="verify-sms-btn" type="button" class="px-5 py-2.5 rounded-full up-green text-white font-bold text-xs">AI দিয়ে TrxID ভেরিফাই</button>
+          <div class="rounded-xl bg-pink-50/70 border border-pink-200 p-3.5 space-y-2 text-xs">
+            <div class="font-bold text-pink-800">অটোমেটিক bKash SMS পেতে (Android MacroDroid / SMS Forwarder):</div>
+            <div class="text-[11px] text-slate-600">ফোনে bKash থেকে টাকা আসার SMS এলে নিচের Firebase লিংকে HTTP POST সেট করলে AI অটোমেটিক TrxID পেয়ে যাবে:</div>
+            <div class="flex flex-wrap items-center gap-2">
+              <code id="bkash-webhook-url" class="flex-1 min-w-[200px] bg-white border border-pink-200 rounded-lg px-2.5 py-1.5 text-[11px] font-inter text-slate-800 overflow-x-auto">https://wifi-shop-bd-default-rtdb.asia-southeast1.firebasedatabase.app/bkash_sms_inbox.json</code>
+              <button id="copy-webhook-url-btn" type="button" class="px-3 py-1.5 rounded-lg bg-pink-600 text-white text-[11px] font-bold">কপি URL</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <code id="bkash-webhook-body" class="flex-1 min-w-[200px] bg-white border border-pink-200 rounded-lg px-2.5 py-1.5 text-[11px] font-inter text-slate-800 overflow-x-auto">{"sender":"bKash","text":"{sms}","ts":{timestamp}}</code>
+              <button id="copy-webhook-body-btn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-[11px] font-bold">কপি JSON</button>
+            </div>
+          </div>
+          <textarea id="sms-input" rows="3" placeholder="ফোনে আসা ১টি বা একসাথে একাধিক bKash SMS এখানে পেস্ট করুন..." class="w-full rounded-xl border border-slate-300 p-3 text-xs"></textarea>
+          <button id="verify-sms-btn" type="button" class="px-5 py-2.5 rounded-full up-green text-white font-bold text-xs">AI দিয়ে TrxID ভেরিফাই ও সেভ করুন</button>
           <div id="ai-res" class="hidden rounded-xl p-3 text-xs font-medium"></div>
         </div>
 
@@ -289,6 +307,7 @@
           }
         }
       } catch (e) {}
+      if (typeof syncBkashSmsInbox === 'function') await syncBkashSmsInbox(false);
     }
     async function pushCloudState() {
       const url = (state.settings?.cloudDbUrl || '').trim();
@@ -319,6 +338,13 @@
       const totalVat = state.vouchers.reduce((s, v) => s + (typeof v.vat === 'number' ? v.vat : ((Number(v.price) || 0) * vr) / 100), 0);
       document.getElementById('kpi-vat').textContent = `৳${totalVat.toFixed(2)}`;
 
+      const vCountEl = document.getElementById('verified-trx-count');
+      if (vCountEl) vCountEl.textContent = (state.verifiedTrxIds || []).length;
+      const whUrlEl = document.getElementById('bkash-webhook-url');
+      if (whUrlEl && state.settings?.cloudDbUrl) {
+        const base = state.settings.cloudDbUrl.replace(/\/$/, '').replace(/\/wifi_shop_state\.json$/, '');
+        whUrlEl.textContent = `${base}/bkash_sms_inbox.json`;
+      }
       if (typeof renderVatUsers === 'function') renderVatUsers();
       document.getElementById('set-bkash').value = state.settings.bkashNumber; document.getElementById('set-bkash-link').value = state.settings.bkashPaymentLink || 'https://www.bkash.com/en/products-services/payment-link';
       document.getElementById('set-wa').value = state.settings.whatsappNumber;
@@ -565,25 +591,118 @@
       const p = state.payments.find(x => x.status !== 'Approved');
       document.getElementById('sms-input').value = `You have received Tk ${p ? p.price : 200}.00 from ${p ? p.phone : '01711223344'}. TrxID ${p ? p.trxid : 'BKA9M41PQ'}`;
     });
+    function parseBkashEntries(rawText) {
+      const lines = String(rawText || '').split(/\n+/).map(l => l.trim()).filter(Boolean);
+      const found = [];
+      const fullMatches = [...String(rawText || '').matchAll(/TrxID\s*[:\s]?\s*([A-Z0-9]{6,15})/gi)];
+      if (lines.length <= 1 && fullMatches.length <= 1) {
+        if (fullMatches[0]) {
+          const amtMatch = String(rawText).match(/Tk\s*([0-9.,]+)/i);
+          found.push({ trxid: fullMatches[0][1].toUpperCase(), amount: amtMatch ? parseFloat(amtMatch[1].replace(/,/g, '')) : 200 });
+        }
+        return found;
+      }
+      lines.forEach(line => {
+        for (const m of line.matchAll(/TrxID\s*[:\s]?\s*([A-Z0-9]{6,15})/gi)) {
+          const amtMatch = line.match(/Tk\s*([0-9.,]+)/i);
+          found.push({ trxid: m[1].toUpperCase(), amount: amtMatch ? parseFloat(amtMatch[1].replace(/,/g, '')) : 200 });
+        }
+      });
+      if (!found.length && fullMatches.length) {
+        fullMatches.forEach(m => found.push({ trxid: m[1].toUpperCase(), amount: 200 }));
+      }
+      return found;
+    }
+
+    function applyVerifiedTrxList(entries) {
+      state.verifiedTrxIds = state.verifiedTrxIds || [];
+      let added = 0;
+      let approvedPayments = [];
+      entries.forEach(({ trxid, amount }) => {
+        if (!state.verifiedTrxIds.some(t => t.trxid === trxid)) {
+          state.verifiedTrxIds.push({ trxid, amount, verifiedAt: Date.now() });
+          added++;
+        }
+        const p = state.payments.find(x => (x.trxid || '').toUpperCase() === trxid && x.status !== 'Approved');
+        if (p && Number(amount) >= (Number(p.price) || 0)) {
+          p.status = 'Approved';
+          p.issuedCode = p.issuedCode || `WS-${Math.floor(1000 + Math.random() * 9000)}-AI`;
+          const days = p.price >= 200 ? 30 : 15;
+          const exp = Date.now() + days * 86400000;
+          state.vouchers.unshift({ id: Date.now() + Math.floor(Math.random() * 99), code: p.issuedCode, pkg: p.plan, price: p.price, speed: days === 30 ? '20 Mbps' : '10 Mbps', method: 'bKash' });
+          const u = state.users.find(x => x.id === p.userId || x.id === p.gmail);
+          if (u) {
+            u.activePlan = p.plan;
+            u.expiresAt = exp;
+            u.blocked = false;
+            state.mailbox = state.mailbox || [];
+            state.mailbox.unshift({ id: Date.now(), to: u.id, title: 'Success: AI bKash পেমেন্ট অনুমোদিত!', body: `আপনার ${p.plan} (TrxID: ${trxid}) AI দ্বারা অটো-ভেরিফাই হয়েছে। ভাউচার কোড: ${p.issuedCode}`, time: new Date().toLocaleString('bn-BD'), read: false });
+          }
+          approvedPayments.push(`${trxid} -> ${p.issuedCode}`);
+        }
+      });
+      return { added, approvedPayments };
+    }
+
+    async function syncBkashSmsInbox(showFeedback = true) {
+      const url = (state.settings?.cloudDbUrl || '').trim();
+      if (!url || !url.startsWith('https://')) {
+        if (showFeedback) toast('আগে সেটিংস থেকে Firebase Cloud DB URL দিন।', 'error');
+        return;
+      }
+      const base = url.replace(/\/$/, '').replace(/\/wifi_shop_state\.json$/, '');
+      try {
+        const res = await fetch(`${base}/bkash_sms_inbox.json`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data) {
+          if (showFeedback) toast('ফোন SMS ইনবক্সে এখনো নতুন bKash মেসেজ আসেনি।');
+          return;
+        }
+        const items = Array.isArray(data) ? data : Object.values(data);
+        const allParsed = [];
+        items.forEach(item => {
+          const txt = typeof item === 'string' ? item : (item?.text || item?.message || item?.body || JSON.stringify(item || ''));
+          allParsed.push(...parseBkashEntries(txt));
+        });
+        const { added, approvedPayments } = applyVerifiedTrxList(allParsed);
+        if (added > 0 || approvedPayments.length > 0) {
+          saveState(); renderAll();
+        }
+        if (showFeedback) {
+          toast(`সিঙ্ক সম্পন্ন: ${added}টি নতুন TrxID সেভ, ${approvedPayments.length}টি অর্ডার অটো-অ্যাপ্রুভ হয়েছে!`);
+        }
+      } catch (e) {
+        if (showFeedback) toast('SMS ইনবক্স সিঙ্ক করা যায়নি।', 'error');
+      }
+    }
+
+    document.getElementById('sync-bkash-inbox-btn').addEventListener('click', () => syncBkashSmsInbox(true));
+    document.getElementById('copy-webhook-url-btn').addEventListener('click', () => {
+      const txt = document.getElementById('bkash-webhook-url').textContent.trim();
+      navigator.clipboard?.writeText(txt).catch(() => {});
+      toast('Firebase Webhook URL কপি হয়েছে!');
+    });
+    document.getElementById('copy-webhook-body-btn').addEventListener('click', () => {
+      const txt = document.getElementById('bkash-webhook-body').textContent.trim();
+      navigator.clipboard?.writeText(txt).catch(() => {});
+      toast('JSON Body কপি হয়েছে!');
+    });
+
     document.getElementById('verify-sms-btn').addEventListener('click', () => {
       const sms = document.getElementById('sms-input').value.trim();
-      const m = sms.match(/TrxID\s*[:\s]?\s*([A-Z0-9]{6,15})/i);
+      const entries = parseBkashEntries(sms);
       const box = document.getElementById('ai-res'); box.classList.remove('hidden');
-      if (!m) { box.className = 'rounded-xl p-3 text-xs font-medium bg-rose-50 text-rose-600'; box.textContent = 'TrxID পাওয়া যায়নি।'; return; }
-      const trx = m[1].toUpperCase();
-      const amtMatch = sms.match(/Tk\s*([0-9.,]+)/i);
-      const amt = amtMatch ? parseFloat(amtMatch[1].replace(/,/g, '')) : 200;
-      state.verifiedTrxIds = state.verifiedTrxIds || [];
-      if (!state.verifiedTrxIds.some(t => t.trxid === trx)) state.verifiedTrxIds.push({ trxid: trx, amount: amt, verifiedAt: Date.now() });
-      saveState();
-      const p = state.payments.find(x => x.trxid.toUpperCase() === trx);
-      if (!p) { box.className = 'rounded-xl p-3 text-xs font-medium bg-rose-50 text-rose-600'; box.textContent = `TrxID (${m[1]}) মেলেনি।`; return; }
-      p.status = 'Approved'; p.issuedCode = `WS-${Math.floor(1000 + Math.random() * 9000)}-AI`;
-      const days = p.price >= 200 ? 30 : 15;
-      state.vouchers.unshift({ id: Date.now(), code: p.issuedCode, pkg: p.plan, price: p.price, speed: '20 Mbps', method: 'bKash' });
+      if (!entries.length) { box.className = 'rounded-xl p-3 text-xs font-medium bg-rose-50 text-rose-600'; box.textContent = 'কোনো বৈধ TrxID পাওয়া যায়নি।'; return; }
+      const { added, approvedPayments } = applyVerifiedTrxList(entries);
       saveState(); renderAll();
       box.className = 'rounded-xl p-3 text-xs font-medium bg-emerald-50 text-[#108a00]';
-      box.textContent = `AI ভেরিফাই সফল (${days} দিন)! কোড: ${p.issuedCode}`;
+      if (approvedPayments.length) {
+        box.textContent = `AI ভেরিফাই সফল! ${approvedPayments.length}টি অর্ডার অটো-অ্যাপ্রুভ হয়েছে (${approvedPayments.join(', ')})।`;
+      } else {
+        const ids = entries.map(e => `${e.trxid} (৳${e.amount})`).join(', ');
+        box.textContent = `TrxID সেভ হয়েছে: ${ids}। গ্রাহক এই TrxID সাবমিট করলেই অটো-অ্যাপ্রুভ হয়ে যাবে!`;
+      }
     });
 
     document.getElementById('wa-report-btn').addEventListener('click', () => {

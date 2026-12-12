@@ -951,6 +951,29 @@
             updateAuthUI(); renderVouchers(); renderReseller();
           }
         }
+        const base = url.replace(/\/$/, '').replace(/\/wifi_shop_state\.json$/, '');
+        const smsRes = await fetch(`${base}/bkash_sms_inbox.json`);
+        if (smsRes.ok) {
+          const smsData = await smsRes.json();
+          if (smsData) {
+            const items = Array.isArray(smsData) ? smsData : Object.values(smsData);
+            state.verifiedTrxIds = state.verifiedTrxIds || [];
+            let changed = false;
+            items.forEach(item => {
+              const txt = typeof item === 'string' ? item : (item?.text || item?.message || item?.body || '');
+              for (const m of txt.matchAll(/TrxID\s*[:\s]?\s*([A-Z0-9]{6,15})/gi)) {
+                const trx = m[1].toUpperCase();
+                const amtM = txt.match(/Tk\s*([0-9.,]+)/i);
+                const amt = amtM ? parseFloat(amtM[1].replace(/,/g, '')) : 200;
+                if (!state.verifiedTrxIds.some(t => t.trxid === trx)) {
+                  state.verifiedTrxIds.push({ trxid: trx, amount: amt, verifiedAt: Date.now() });
+                  changed = true;
+                }
+              }
+            });
+            if (changed) localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          }
+        }
       } catch (e) {}
     }
     function saveState() {

@@ -51,6 +51,7 @@
           <button type="button" data-tab="coupons" class="adm-tab w-full text-left px-3.5 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100">কুপন ও ইউজার মেয়াদ</button>
           <button type="button" data-tab="vouchers" class="adm-tab w-full text-left px-3.5 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100">ভাউচার ম্যানেজার</button>
           <button type="button" data-tab="vat" class="adm-tab w-full text-left px-3.5 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100">VAT ও AI ব্লক</button>
+          <button type="button" data-tab="inbox" class="adm-tab w-full text-left px-3.5 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100">মেসেজ ও লটারি ড্র</button>
           <button type="button" data-tab="settings" class="adm-tab w-full text-left px-3.5 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100">সাইট ও রাউটার সেটিংস</button>
         </nav>
       </div>
@@ -144,7 +145,7 @@
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left text-sm border-collapse">
-            <thead><tr class="border-b border-slate-200 text-xs text-slate-500"><th class="py-2 pr-4">কোড</th><th class="py-2 pr-4">প্যাকেজ</th><th class="py-2 pr-4">স্পিড</th><th class="py-2 text-right">অ্যাকশন</th></tr></thead>
+            <thead><tr class="border-b border-slate-200 text-xs text-slate-500"><th class="py-2 pr-3">কোড / নাম</th><th class="py-2 pr-3">রাউটার / পাসওয়ার্ড</th><th class="py-2 pr-3">প্যাকেজ</th><th class="py-2 text-right">অ্যাকশন</th></tr></thead>
             <tbody id="adm-vouchers-body" class="divide-y divide-slate-200"></tbody>
           </table>
         </div>
@@ -181,6 +182,24 @@
             </thead>
             <tbody id="vat-users-body" class="divide-y divide-slate-200"></tbody>
           </table>
+        </div>
+      </div>
+
+      <!-- Tab: Inbox & Weekly Lottery Draw -->
+      <div id="tab-inbox" class="adm-panel hidden space-y-6">
+        <div class="up-card rounded-2xl p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">সাপ্তাহিক ৳৫০ লটারি ড্র (৫ জন বিজয়ী)</h3>
+              <p class="text-xs text-slate-500">ড্র বাটনে চাপ দিলে টিকিটধারীদের মধ্য থেকে ৫ জনকে ফ্রি কুপন কার্ড তাদের Mail Box-এ পাঠানো হবে।</p>
+            </div>
+            <button id="adm-draw-lottery-btn" type="button" class="px-4 py-2 rounded-full up-green text-white font-bold text-xs">লটারি ড্র করুন (৫ জন)</button>
+          </div>
+          <div id="adm-lottery-summary" class="text-xs text-slate-600">মোট টিকিট: 0</div>
+        </div>
+        <div class="up-card rounded-2xl p-6 space-y-4">
+          <h3 class="text-base font-bold text-slate-900">গ্রাহকদের মেসেজ ও ইনবক্স (সরাসরি উত্তর দিন)</h3>
+          <div id="adm-messages-list" class="space-y-3 text-xs">কোনো মেসেজ নেই।</div>
         </div>
       </div>
 
@@ -236,8 +255,12 @@
       usedTrxIds: saved?.usedTrxIds || [],
       activeUsers: saved?.activeUsers ?? 18,
       aiLogs: saved?.aiLogs || [],
+      adminMessages: saved?.adminMessages || [],
+      mailbox: saved?.mailbox || [],
+      lotteryTickets: saved?.lotteryTickets || [],
+      lotteryWinners: saved?.lotteryWinners || [],
       currentUser: saved?.currentUser || null,
-      settings: saved?.settings || { bkashNumber: '01763643837', bkashPaymentLink: 'https://www.bkash.com/en/products-services/payment-link', whatsappNumber: '01303978110', price150: 150, price200: 200, mikrotikPrice350: 350, mikrotikPrice400: 400, vatRate: 5, routerSsid: 'WiFi Shop Hotspot', routerPass: 'WS@2026Free', cloudDbUrl: 'https://wifi-shop-bd-default-rtdb.asia-southeast1.firebasedatabase.app', routerApiUrl: '', bkashApiUrl: '', googleClientId: '978126732689-gg2qtrpebreldvvaf2ln8n6fmh4p9l99.apps.googleusercontent.com', autoBkashVerify: false }
+      settings: saved?.settings || { bkashNumber: '01763643837', bkashPaymentLink: 'https://www.bkash.com/en/products-services/payment-link', whatsappNumber: '01303978110', price150: 150, price200: 200, mikrotikPrice350: 350, mikrotikPrice400: 400, vatRate: 10, routerSsid: 'WiFi Shop Hotspot', routerPass: 'WS@2026Free', cloudDbUrl: 'https://wifi-shop-bd-default-rtdb.asia-southeast1.firebasedatabase.app', routerApiUrl: '', bkashApiUrl: '', googleClientId: '978126732689-gg2qtrpebreldvvaf2ln8n6fmh4p9l99.apps.googleusercontent.com', autoBkashVerify: false }
     };
     async function pullCloudState() {
       const url = (state.settings?.cloudDbUrl || '').trim();
@@ -337,8 +360,16 @@
           </tr>`).join('');
 
       document.getElementById('adm-vouchers-body').innerHTML = state.vouchers.map(v => `
-        <tr><td class="py-2 pr-4 font-inter font-bold">${v.code}</td><td class="py-2 pr-4 text-xs">${v.pkg}</td><td class="py-2 pr-4 text-xs font-inter">${v.speed}</td>
-        <td class="py-2 text-right"><button type="button" data-vdel="${v.id}" class="vdel-btn px-2.5 py-1 rounded-full bg-rose-50 text-rose-600 text-xs font-bold">মুছুন</button></td></tr>`).join('');
+        <tr class="${v.disabled ? 'opacity-60 bg-rose-50/40' : ''}">
+          <td class="py-2 pr-3"><div class="font-inter font-bold">${v.code}</div><div class="text-[11px] text-slate-500">${v.cardLabel || v.method || '-'} ${v.usedByDevice ? '• লকড' : ''}</div></td>
+          <td class="py-2 pr-3 text-xs"><div class="font-inter font-semibold">${v.routerSsid || '-'}</div><div class="text-[11px] text-slate-500 font-inter">Main: ${v.routerPass || '-'} | ছদ্ম: ${v.pseudoPass || '-'}</div></td>
+          <td class="py-2 pr-3 text-xs">${v.pkg} • <span class="font-inter">${v.speed}</span></td>
+          <td class="py-2 text-right space-x-2">
+            <button type="button" data-vtog="${v.id}" class="vtog-btn px-2.5 py-1 rounded-full text-xs font-bold ${v.disabled ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">${v.disabled ? 'চালু' : 'বন্ধ'}</button>
+            <button type="button" data-vdel="${v.id}" class="vdel-btn px-2.5 py-1 rounded-full bg-rose-50 text-rose-600 text-xs font-bold">মুছুন</button>
+          </td>
+        </tr>`).join('');
+      if (typeof renderInboxAndLottery === 'function') renderInboxAndLottery();
     }
 
     document.getElementById('owner-login-form').addEventListener('submit', async (e) => {
@@ -465,6 +496,58 @@
     document.getElementById('adm-vouchers-body').addEventListener('click', (e) => {
       const d = e.target.closest('.vdel-btn');
       if (d) { state.vouchers = state.vouchers.filter(v => v.id !== Number(d.getAttribute('data-vdel'))); saveState(); renderAll(); }
+      const t = e.target.closest('.vtog-btn')?.getAttribute('data-vtog');
+      if (t) {
+        const v = state.vouchers.find(x => String(x.id) === t);
+        if (v) { v.disabled = !v.disabled; saveState(); renderAll(); toast(v.disabled ? 'কার্ড বন্ধ করা হয়েছে' : 'কার্ড চালু করা হয়েছে'); }
+      }
+    });
+
+    function renderInboxAndLottery() {
+      const tix = state.lotteryTickets || [];
+      const wins = state.lotteryWinners || [];
+      const lSum = document.getElementById('adm-lottery-summary');
+      if (lSum) lSum.innerHTML = `মোট টিকিট: <strong>${tix.length}</strong> | সর্বশেষ বিজয়ী: <strong>${wins.length} জন</strong>`;
+      const mBox = document.getElementById('adm-messages-list');
+      if (mBox) {
+        const msgs = state.adminMessages || [];
+        mBox.innerHTML = msgs.length ? msgs.map(m => `
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+            <div class="flex items-center justify-between"><span class="font-bold text-slate-900">${m.name} (${m.userId})</span><span class="text-[11px] text-slate-400 font-inter">${m.phone}</span></div>
+            <p class="text-slate-700">${m.msg}</p>
+            ${m.reply ? `<div class="text-emerald-700 font-semibold">উত্তর: ${m.reply}</div>` : `<div class="flex gap-2"><input type="text" id="rep-${m.id}" placeholder="Mail Box-এ উত্তর পাঠান..." class="flex-1 rounded-lg border border-slate-300 px-2.5 py-1 text-xs" /><button type="button" data-mrep="${m.id}" class="mrep-btn px-3 py-1 rounded-lg up-green text-white text-xs font-bold">পাঠান</button></div>`}
+          </div>
+        `).join('') : 'কোনো মেসেজ নেই।';
+      }
+    }
+    document.getElementById('adm-messages-list')?.addEventListener('click', (e) => {
+      const id = e.target.closest('.mrep-btn')?.getAttribute('data-mrep');
+      if (!id) return;
+      const inp = document.getElementById('rep-' + id);
+      const txt = inp?.value.trim();
+      if (!txt) return;
+      const msg = (state.adminMessages || []).find(x => String(x.id) === id);
+      if (msg) {
+        msg.reply = txt;
+        state.mailbox = state.mailbox || [];
+        state.mailbox.unshift({ id: Date.now(), userId: msg.userId, title: 'Admin থেকে উত্তর এসেছে', body: txt, couponCode: null, read: false, createdAt: Date.now() });
+        saveState(); renderInboxAndLottery(); toast('গ্রাহকের Mail Box-এ উত্তর পাঠানো হয়েছে!');
+      }
+    });
+    document.getElementById('adm-draw-lottery-btn')?.addEventListener('click', () => {
+      const tix = (state.lotteryTickets || []).slice();
+      if (!tix.length) { toast('এখনো কোনো লটারি টিকিট কেনা হয়নি!'); return; }
+      for (let i = tix.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [tix[i], tix[j]] = [tix[j], tix[i]]; }
+      const picked = tix.slice(0, 5);
+      state.lotteryWinners = [];
+      state.mailbox = state.mailbox || [];
+      picked.forEach(w => {
+        const couponCode = 'LOT-' + Math.floor(1000 + Math.random() * 9000);
+        state.coupons.unshift({ code: couponCode, days: 30, active: true, redeemedBy: [] });
+        state.lotteryWinners.push({ ticketNo: w.ticketNo, userId: w.userId, couponCode, wonAt: Date.now() });
+        state.mailbox.unshift({ id: Date.now() + Math.floor(Math.random()*99), userId: w.userId, title: 'অভিনন্দন! আপনি সাপ্তাহিক লটারিতে জিতেছেন!', body: `আপনার টিকিট ${w.ticketNo} বিজয়ী হয়েছে! যখন খুশি নিচের ফ্রি কুপন কার্ডটি ব্যবহার করুন।`, couponCode, read: false, createdAt: Date.now() });
+      });
+      saveState(); renderAll(); toast(`${picked.length} জন বিজয়ীর Mail Box-এ কুপন পাঠানো হয়েছে!`);
     });
 
     document.getElementById('settings-form').addEventListener('submit', (e) => {

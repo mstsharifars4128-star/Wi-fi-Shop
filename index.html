@@ -68,6 +68,8 @@
           <a href="#demo-dashboard" data-i18n="nav_demo" class="plan-only-nav hidden hover:text-[#14a800] transition-colors">ড্যাশবোর্ড</a>
           <a href="#reseller-panel" class="plan-only-nav hidden hover:text-[#14a800] transition-colors">রিসেলার</a>
           <a href="#routers" data-i18n="nav_routers" class="plan-only-nav hidden hover:text-[#14a800] transition-colors">রাউটার</a>
+          <a href="#lottery-page" class="plan-only-nav hidden hover:text-[#14a800] transition-colors">লটারি (৳৫০)</a>
+          <a href="#mailbox-page" class="login-only-inline hover:text-[#14a800] transition-colors">মেইল বক্স <span id="nav-mail-badge" class="hidden ml-0.5 px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-bold">0</span></a>
           <a href="#contact" data-i18n="nav_contact" class="plan-only-nav hidden hover:text-[#14a800] transition-colors">যোগাযোগ</a>
         </nav></div>
 
@@ -127,6 +129,16 @@
               <div class="text-xl sm:text-2xl font-extrabold text-slate-900 font-inter">Free</div>
               <div class="text-xs text-slate-500">ভাউচার WiFi কানেক্ট</div>
             </div>
+          </div>
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2 text-xs text-slate-700">
+            <div class="font-bold text-slate-900 text-sm">প্ল্যাটফর্মের জরুরি নিয়মাবলি (অবশ্যই পড়ুন):</div>
+            <ul class="list-disc pl-4 space-y-1">
+              <li>প্রতিটি লেনদেনে <strong>১০% VAT</strong> প্রযোজ্য (১ টাকার নিচে VAT লাগবে না; ১ টাকা বা তার বেশি হলে পাঠাতে হবে)।</li>
+              <li>প্রতি মাসের <strong>১ তারিখে</strong> কারো অ্যাকাউন্টে <strong>৫০ টাকার বেশি VAT</strong> বকেয়া থাকলে অ্যাকাউন্ট ও তৈরি করা <strong>সব কার্ড বন্ধ</strong> হবে; পুনরায় চালু করতে বকেয়াসহ <strong>৳৫০ জরিমানা</strong> দিতে হবে।</li>
+              <li>পেমেন্টে পরপর <strong>৫ বার ভুল Transaction ID</strong> পাঠালে আইডি অটো-ব্লক হয়ে যাবে।</li>
+              <li>প্রতিটি কার্ডে <strong>ছদ্ম পাসওয়ার্ড</strong> ও <strong>১-ডিভাইস লক</strong> থাকবে—গ্রাহক রাউটারের মূল পাসওয়ার্ড জানতে পারবে না।</li>
+              <li>কম টাকার প্ল্যান কিনে বেশি টাকার প্ল্যানের সুবিধা নেওয়া যাবে না। প্রতি সপ্তাহে <strong>৳৫০ লটারিতে</strong> ৫ জন বিজয়ী ফ্রি কুপন কার্ড পাবেন।</li>
+            </ul>
           </div>
         </div>
 
@@ -519,7 +531,7 @@
         <div class="lg:col-span-5 up-card rounded-2xl p-6 space-y-4">
           <h3 class="text-base font-bold text-slate-900">রিসেলার কুইক সেল (POS)</h3>
           <form id="reseller-sale-form" class="space-y-3">
-            <input id="res-shop-name" type="text" required placeholder="দোকান / রিসেলার নাম (যেমন: মা টেলিকম)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            <input id="res-shop-name" type="text" required placeholder="কার্ডের নাম / কাকে দিলেন (যেমন: নাজিম কাকা)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
             <input id="res-cust-phone" type="tel" required placeholder="গ্রাহকের মোবাইল নম্বর (০১...)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-inter" />
             <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2">
               <div class="flex items-center justify-between gap-2">
@@ -533,11 +545,12 @@
               <input id="res-router-pass" type="text" required placeholder="রাউটার আসল WiFi পাসওয়ার্ড" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-inter" />
               <div class="text-[11px] text-slate-500">টিপস: ফোনের WiFi Share QR স্ক্রিনশট আপলোড করলে নাম ও পাসওয়ার্ড অটো-এনালাইজ হয়ে বসে যাবে।</div>
             </div>
-            <select id="res-pkg" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
-              <option value="১ দিন (৳১৫)|15|5 Mbps">১ দিন — ৳১৫ (5 Mbps)</option>
-              <option value="১৫ দিন স্ট্যান্ডার্ড (৳১৫০)|150|10 Mbps">১৫ দিন — ৳১৫০ (10 Mbps)</option>
-              <option value="১ মাস প্রো (৳২০০)|200|20 Mbps">১ মাস — ৳২০০ (20 Mbps)</option>
-            </select>
+            <div class="grid grid-cols-3 gap-2">
+              <input id="res-custom-days" type="number" min="1" value="30" required placeholder="মেয়াদ (দিন)" class="rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-inter" title="কার্ডের মেয়াদ (দিন)" />
+              <input id="res-custom-price" type="number" min="1" value="150" required placeholder="দাম (৳)" class="rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-inter" title="প্রতি কার্ডের দাম (৳)" />
+              <input id="res-custom-speed" type="text" value="10 Mbps" required placeholder="স্পিড (Mbps)" class="rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-inter" title="স্পিড (Mbps)" />
+            </div>
+            <div class="text-[11px] text-slate-500">মেয়াদ (দিন), দাম (৳) ও Mbps নিজের মতো লিখে কার্ড তৈরি করুন—ছদ্ম পাসওয়ার্ড অটো তৈরি হবে।</div>
             <button type="submit" class="w-full py-2.5 rounded-full up-green text-white font-bold text-sm">ভাউচার বিক্রি ও রিসিট তৈরি করুন</button>
           </form>
         </div>
@@ -586,6 +599,55 @@
     </div>
   </section>
 
+  <!-- Weekly ৳50 Lottery Page -->
+  <section id="lottery-page" class="py-14 bg-slate-50 border-b border-slate-200 plan-only-section hidden">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold uppercase up-green-text">সাপ্তাহিক লটারি</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">৳৫০ টিকিটে সাপ্তাহিক ফ্রি কুপন কার্ড লটারি</h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1">প্রতি সপ্তাহে যেকোনো ৫ জন বিজয়ী ফ্রি কুপন কার্ড পাবেন—যা আপনার Mail Box-এ পাঠানো হবে এবং যখন খুশি ব্যবহার করতে পারবেন।</p>
+        </div>
+        <span id="lottery-pool-badge" class="px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-[#108a00] text-xs font-bold">মোট টিকিট: 0</span>
+      </div>
+      <div class="grid md:grid-cols-12 gap-6">
+        <div class="md:col-span-5 up-card rounded-2xl p-6 space-y-3">
+          <h3 class="text-base font-bold text-slate-900">লটারির টিকিট কিনুন (৳৫০)</h3>
+          <p class="text-xs text-slate-600">bKash QR / পেমেন্ট লিংকে ৳৫০ পাঠিয়ে TrxID দিন (১০% VAT = ৳৫ প্রযোজ্য)।</p>
+          <form id="lottery-buy-form" class="space-y-3">
+            <input id="lot-bkash-name" type="text" required placeholder="আপনার bKash অ্যাকাউন্টের নাম" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            <input id="lot-trxid" type="text" required placeholder="bKash TrxID (যেমন: BKA...)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-inter uppercase" />
+            <button type="submit" class="w-full py-2.5 rounded-full up-green text-white font-bold text-sm">৳৫০ দিয়ে টিকিট কিনুন</button>
+          </form>
+        </div>
+        <div class="md:col-span-7 space-y-4">
+          <div class="up-card rounded-2xl p-5 space-y-2">
+            <h3 class="text-sm font-bold text-slate-900">আপনার টিকিটসমূহ</h3>
+            <div id="my-lottery-tickets" class="text-xs text-slate-600 space-y-1.5">এখনো কোনো টিকিট কেনা হয়নি।</div>
+          </div>
+          <div class="up-card rounded-2xl p-5 space-y-2">
+            <h3 class="text-sm font-bold text-slate-900">সর্বশেষ ৫ জন লটারি বিজয়ী</h3>
+            <div id="lottery-winners-list" class="text-xs text-slate-600 space-y-1.5">ড্র সম্পন্ন হলে ৫ জন বিজয়ীর নাম এখানে দেখাবে।</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Customer Mail Box Page -->
+  <section id="mailbox-page" class="py-14 bg-white border-b border-slate-200 hidden">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold uppercase up-green-text">ইনবক্স ও সতর্কবার্তা</span>
+          <h2 class="text-2xl font-extrabold text-slate-900">আপনার Mail Box</h2>
+        </div>
+        <button id="mark-all-mail-read-btn" type="button" class="px-4 py-1.5 rounded-full border border-slate-300 text-xs font-bold text-slate-700 hover:border-[#14a800]">সব পড়া হয়েছে</button>
+      </div>
+      <div id="mailbox-list" class="space-y-3"></div>
+    </div>
+  </section>
+
   <!-- Contact (Unlocked) -->
   <section id="contact" class="py-14 bg-white border-t border-slate-200 plan-only-section hidden">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-12 gap-8">
@@ -598,9 +660,9 @@
           </div>
           <button id="open-bkash-link-contact-btn" type="button" class="px-3 py-1.5 rounded-lg bg-pink-600 text-white text-xs font-bold shrink-0">পেমেন্ট লিংক</button>
         </div>
-        <div class="up-card rounded-xl p-3.5 flex items-center justify-between">
-          <div><div class="text-xs up-green-text font-bold">WhatsApp সাপোর্ট</div><div id="contact-wa-display" class="text-base font-bold font-inter">01303978110</div></div>
-          <button id="copy-wa-contact-btn" type="button" class="px-3 py-1 rounded-lg bg-emerald-50 text-[#108a00] text-xs font-bold">Copy</button>
+        <div class="up-card rounded-xl p-3.5 space-y-1">
+          <div class="text-xs up-green-text font-bold">সরাসরি Admin ইনবক্স</div>
+          <div class="text-xs text-slate-600">আপনার যেকোনো বার্তা ও পেমেন্ট সরাসরি Admin পেজে যাবে (WhatsApp-এ নয়) এবং উত্তর পাবেন আপনার Mail Box-এ।</div>
         </div>
       </div>
       <div class="md:col-span-7 up-card rounded-2xl p-6">
@@ -685,14 +747,15 @@
           </div>
           <div id="modal-bkash-qr" class="bg-white p-1.5 rounded-lg border border-pink-200 shrink-0"></div>
         </div>
-        <p class="text-[11px] text-slate-600">QR স্ক্যান বা পেমেন্ট লিংকে টাকা পাঠিয়ে TrxID দিন—অর্ডারটি WhatsApp (01303978110)-এ যাবে।</p>
+        <p class="text-[11px] text-slate-600">QR স্ক্যান বা পেমেন্ট লিংকে টাকা পাঠিয়ে নিচের তথ্য ও TrxID দিন—আবেদন সরাসরি <strong>Admin পেজে</strong> AI দ্বারা যাচাই হবে (WhatsApp-এ নয়)। ৫ বার ভুল ID দিলে আইডি ব্লক হবে।</p>
       </div>
       <form id="modal-form" class="space-y-3">
         <input id="m-plan" type="text" readonly class="w-full rounded-xl bg-slate-100 border border-slate-200 px-3 py-2 text-xs font-bold text-slate-800" />
         <div class="grid grid-cols-2 gap-2.5">
-          <input id="m-name" type="text" required placeholder="আপনার নাম" class="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          <input id="m-name" type="text" required placeholder="আপনার bKash অ্যাকাউন্টের নাম" class="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
           <input id="m-phone" type="tel" required placeholder="আপনার bKash নম্বর" class="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
         </div>
+        <input id="m-gmail" type="email" required placeholder="আপনার Gmail ঠিকানা" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-inter" />
         <div class="grid grid-cols-2 gap-2.5">
           <input id="m-trxid" type="text" required placeholder="TrxID (BKA...)" class="rounded-xl border border-slate-300 px-3 py-2 text-sm font-inter uppercase" />
           <select id="m-router" class="rounded-xl border border-slate-300 px-3 py-2 text-sm">
@@ -834,7 +897,7 @@
         price200: 200,
         mikrotikPrice350: 350,
         mikrotikPrice400: 400,
-        vatRate: 5,
+        vatRate: 10,
         routerSsid: 'WiFi Shop Hotspot',
         routerPass: 'WS@2026Free',
         cloudDbUrl: 'https://wifi-shop-bd-default-rtdb.asia-southeast1.firebasedatabase.app',
@@ -930,20 +993,51 @@
       return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
     }
 
+    function calcVat(amount) {
+      const rate = Number(state.settings?.vatRate ?? 10) || 10;
+      const raw = (Number(amount) || 0) * (rate / 100);
+      return raw < 1 ? 0 : Number(raw.toFixed(2));
+    }
+    function getDeviceId() {
+      try {
+        let did = localStorage.getItem('wifi_shop_device_id_v1');
+        if (!did) {
+          did = 'DEV-' + Math.random().toString(36).slice(2, 10).toUpperCase();
+          localStorage.setItem('wifi_shop_device_id_v1', did);
+        }
+        return did;
+      } catch (e) { return 'DEV-LOCAL'; }
+    }
+    function getUserTierLevel(user) {
+      if (!user || !user.activePlan) return 0;
+      const p = String(user.activePlan);
+      if (p.includes('400') || p.includes('৪০০')) return 4;
+      if (p.includes('350') || p.includes('৩৫০')) return 3;
+      if (p.includes('200') || p.includes('২০০') || p.includes('FREE')) return 2;
+      return 1;
+    }
+    function pushMail(userId, title, body, couponCode = null) {
+      if (!userId) return;
+      state.mailbox = state.mailbox || [];
+      state.mailbox.unshift({ id: Date.now() + Math.floor(Math.random()*100), userId, title, body, couponCode, read: false, createdAt: Date.now() });
+    }
     function runAiVatAudit() {
       let changed = false;
+      const isFirstOfMonth = (new Date().getDate() === 1);
       const limitMs = 30 * 24 * 60 * 60 * 1000;
       state.users.forEach(u => {
-        if (!u.vatPaid && (Number(u.vatDueAmount) || 0) > 0 && u.vatDueSince) {
-          const elapsed = Date.now() - u.vatDueSince;
-          if (elapsed > limitMs && !u.blocked) {
-            const d = Math.floor(elapsed / (24 * 60 * 60 * 1000));
-            u.blocked = true;
-            u.activePlan = null;
-            u.expiresAt = null;
-            u.blockReason = `AI অটো-ব্লক: ${d} দিন ধরে ভাউচার VAT বকেয়া (১ মাসের বেশি)`;
-            changed = true;
-          }
+        const due = Number(u.vatDueAmount) || 0;
+        const elapsed = u.vatDueSince ? (Date.now() - u.vatDueSince) : 0;
+        const overdue50 = due > 50 && (isFirstOfMonth || elapsed > limitMs);
+        if (!u.vatPaid && overdue50 && !u.blocked) {
+          u.blocked = true;
+          u.fineAmount = 50;
+          u.activePlan = null;
+          u.expiresAt = null;
+          u.blockReason = `১ তারিখের অডিটে ৳${due} VAT বকেয়া (>৳৫০) থাকায় অ্যাকাউন্ট ও সকল কার্ড বন্ধ হয়েছে। চালু করতে বকেয়াসহ ৳৫০ জরিমানা দিন।`;
+          (state.vouchers || []).forEach(v => { if (v.ownerId === u.id) v.disabled = true; });
+          pushMail(u.id, 'অ্যাকাউন্ট ও কার্ড বন্ধ করা হয়েছে', u.blockReason);
+          changed = true;
         }
       });
       if (state.currentUser) {
@@ -958,7 +1052,7 @@
     }
 
     let activePage = state.currentUser ? (isUserUnlocked(state.currentUser) ? 'demo-dashboard' : 'pricing') : 'top';
-    const ALL_PAGE_IDS = ['top', 'login-required-gate', 'blocked-user-notice', 'visitor-gate-banner', 'voucher-connect', 'features', 'pricing', 'demo-dashboard', 'reseller-panel', 'routers', 'contact'];
+    const ALL_PAGE_IDS = ['top', 'login-required-gate', 'blocked-user-notice', 'visitor-gate-banner', 'voucher-connect', 'features', 'pricing', 'demo-dashboard', 'reseller-panel', 'routers', 'lottery-page', 'mailbox-page', 'contact'];
 
     function navigateTo(targetId) {
       let page = (targetId || '').replace(/^#/, '');
@@ -1264,22 +1358,38 @@
         box.innerHTML = '<div class="text-xs font-bold text-rose-600">ভুল ভাউচার কোড! সঠিক ভাউচার কোড দিয়ে চেষ্টা করুন।</div>';
         return;
       }
+      const owner = (state.users || []).find(u => u.id === found.ownerId);
+      if (found.disabled || (owner && owner.blocked)) {
+        box.innerHTML = '<div class="text-xs font-bold text-rose-600">এই কার্ডটি বন্ধ করা হয়েছে (অ্যাডমিন কর্তৃক বা মালিকের VAT বকেয়ার কারণে)।</div>';
+        return;
+      }
+      const myDev = getDeviceId();
+      if (found.usedByDevice && found.usedByDevice !== myDev) {
+        box.innerHTML = '<div class="text-xs font-bold text-rose-600">এই কার্ডটি ইতোমধ্যে অন্য একটি ফোনে ব্যবহার হয়ে গেছে! দ্বিতীয়বার ব্যবহারযোগ্য নয়।</div>';
+        return;
+      }
+      if (!found.usedByDevice) {
+        found.usedByDevice = myDev;
+        if (!found.pseudoPass) found.pseudoPass = '0we' + String(10 + (found.id % 89));
+        saveState();
+      }
       const ipLast = (found.id % 200) + 20;
       const clientIp = `192.168.1.${ipLast}`;
-      const ssid = found.routerSsid || state.settings.routerSsid || 'WiFi Shop Hotspot';
-      const pass = found.routerPass || found.wifiPass || state.settings.routerPass || 'WS@2026Free';
+      const ssid = found.routerSsid || state.settings.routerSsid || 'ONLY FS_5G';
+      const pass = found.pseudoPass || ('0we' + String(10 + (found.id % 89)));
       box.innerHTML = `
         <div class="text-left space-y-2">
           <div class="flex items-center justify-between">
-            <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-[#108a00] text-[11px] font-bold">কানেকশন রেডি (ফ্রি)</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-[#108a00] text-[11px] font-bold">Success • কানেকশন রেডি (১-ডিভাইস লক)</span>
             <span class="text-xs font-bold font-inter text-slate-700">IP: ${clientIp}</span>
           </div>
-          <div class="text-xs text-slate-700"><strong>WiFi নাম (SSID):</strong> <span class="font-inter">${ssid}</span></div>
-          <div class="text-xs text-slate-700"><strong>রাউটার পাসওয়ার্ড:</strong> <span class="font-inter font-bold text-[#14a800]">${pass}</span></div>
-          <div class="text-xs text-slate-600">প্যাকেজ: ${found.pkg} • স্পিড: <span class="font-inter">${found.speed}</span></div>
+          ${found.cardLabel ? `<div class="text-xs text-slate-700"><strong>কার্ডের নাম:</strong> ${found.cardLabel}</div>` : ''}
+          <div class="text-xs text-slate-700"><strong>রাউটারের নাম (SSID):</strong> <span class="font-inter font-bold">${ssid}</span></div>
+          <div class="text-xs text-slate-700"><strong>ছদ্ম পাসওয়ার্ড:</strong> <span class="font-inter font-bold text-[#14a800]">${pass}</span> <span class="text-[10px] text-slate-500">(মূল পাসওয়ার্ড গোপন)</span></div>
+          <div class="text-xs text-slate-600">মেয়াদ/প্যাকেজ: ${found.pkg} • স্পিড: <span class="font-inter">${found.speed}</span></div>
           <div class="flex items-center gap-3 pt-2">
             <div id="free-connect-qr" class="bg-white p-1.5 rounded-lg border border-slate-200 inline-block"></div>
-            <div class="text-[11px] text-slate-500">মোবাইল ক্যামেরা দিয়ে QR কোড স্ক্যান করে বিনামূল্যে কানেক্ট হন।</div>
+            <div class="text-[11px] text-slate-500">QR স্ক্যান করে কানেক্ট হন। রাউটারের মূল পাসওয়ার্ড সম্পূর্ণ সুরক্ষিত আছে।</div>
           </div>
         </div>
       `;
@@ -1296,6 +1406,7 @@
     document.querySelectorAll('.select-plan-btn').forEach(b => b.addEventListener('click', () => {
       if (!state.currentUser) { showToast('আগে লগইন করুন।', 'error'); openAuthModal(); return; }
       mPlanInput.value = b.getAttribute('data-plan');
+      const mg = document.getElementById('m-gmail'); if (mg && state.currentUser?.id) mg.value = state.currentUser.id;
       document.getElementById('m-router').value = activeRouterTier === 'mikrotik' ? 'MikroTik PRO' : 'OpenWrt Router';
       renderModalBkashQR();
       planModal.classList.remove('hidden');
@@ -1325,11 +1436,12 @@
       mPlanInput.value = `বকেয়া ভাউচার VAT পরিশোধ (৳${due})`;
       planModal.classList.remove('hidden');
     });
-    document.getElementById('copy-wa-contact-btn').addEventListener('click', () => copyText(state.settings.whatsappNumber));
     document.getElementById('modal-form').addEventListener('submit', (e) => {
       e.preventDefault();
+      if (state.currentUser?.blocked) { showToast('আপনার আইডি ব্লক অবস্থায় আছে!', 'error'); return; }
       const name = document.getElementById('m-name').value.trim();
       const phone = document.getElementById('m-phone').value.trim();
+      const gmail = (document.getElementById('m-gmail')?.value || state.currentUser?.id || '').trim();
       const trxid = document.getElementById('m-trxid').value.trim().toUpperCase();
       const router = document.getElementById('m-router').value;
       const plan = mPlanInput.value;
@@ -1337,8 +1449,26 @@
         : (plan.includes('400') || plan.includes('৪০০')) ? (state.settings.mikrotikPrice400 || 400)
         : (plan.includes('150') || plan.includes('১৫০')) ? (state.settings.price150 || 150)
         : (state.settings.price200 || 200);
-      if ((state.usedTrxIds || []).includes(trxid)) {
-        showToast('এই TrxID আগেই ব্যবহার করা হয়েছে! সঠিক TrxID দিন।', 'error');
+      const vat = calcVat(price);
+      const isDuplicate = (state.usedTrxIds || []).includes(trxid);
+      const isBadFormat = !/^[A-Z0-9]{6,20}$/.test(trxid);
+      if (isDuplicate || isBadFormat) {
+        if (state.currentUser) {
+          state.currentUser.wrongTrxAttempts = (state.currentUser.wrongTrxAttempts || 0) + 1;
+          const cnt = state.currentUser.wrongTrxAttempts;
+          pushMail(state.currentUser.id, `Error: ভুল TrxID (${cnt}/5)`, `আপনি ভুল বা ব্যবহৃত TrxID (${trxid}) দিয়েছেন। ৫ বার ভুল করলে আইডি বন্ধ হবে।`);
+          if (cnt >= 5) {
+            state.currentUser.blocked = true;
+            state.currentUser.activePlan = null;
+            state.currentUser.blockReason = '৫ বার ভুল Transaction ID পাঠানোর কারণে আপনার আইডি বন্ধ করা হয়েছে।';
+            (state.vouchers || []).forEach(v => { if (v.ownerId === state.currentUser.id) v.disabled = true; });
+          }
+          upsertUserRecord(state.currentUser);
+          saveState();
+          updateAuthUI();
+          renderMailbox();
+        }
+        showToast(isDuplicate ? 'Error: এই TrxID আগেই ব্যবহার হয়েছে!' : 'Error: সঠিক Transaction ID দিন!', 'error');
         return;
       }
       const inWhitelist = (state.verifiedTrxIds || []).some(t => t.trxid === trxid && Number(t.amount) >= price);
@@ -1346,7 +1476,13 @@
       const status = autoOk ? 'Approved' : 'Pending';
       state.usedTrxIds = state.usedTrxIds || [];
       state.usedTrxIds.push(trxid);
-      state.payments.unshift({ id: Date.now(), userId: state.currentUser?.id, name, phone, plan, price, trxid, router, status });
+      state.payments.unshift({ id: Date.now(), userId: state.currentUser?.id || gmail, gmail, bkashName: name, name, phone, plan, price, vat, trxid, router, status });
+      if (autoOk && state.currentUser) {
+        state.currentUser.wrongTrxAttempts = 0;
+        pushMail(state.currentUser.id, 'Success: পেমেন্ট সফল!', `${plan} (৳${price}) অনুমোদিত হয়েছে এবং চালু হয়েছে।`);
+      } else if (state.currentUser) {
+        pushMail(state.currentUser.id, 'আবেদন Admin পেজে পাঠানো হয়েছে', `${plan} (TrxID: ${trxid}) Admin-এর AI যাচাইয়ের জন্য পাঠানো হয়েছে।`);
+      }
       if (autoOk && state.currentUser) {
         const d = (plan.includes('150') || plan.includes('১৫০') || plan.includes('350') || plan.includes('৩৫০')) ? 15 : 30;
         state.currentUser.activePlan = plan;
@@ -1479,7 +1615,91 @@
       e.target.reset();
       showToast(`${model} রাউটার তালিকায় যুক্ত ও যাচাই হয়েছে!`);
     });
-    document.getElementById('contact-form').addEventListener('submit', (e) => { e.preventDefault(); e.target.reset(); showToast('বার্তা পাঠানো হয়েছে!'); });
+    document.getElementById('contact-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('c-name').value.trim();
+      const phone = document.getElementById('c-phone').value.trim();
+      const msg = document.getElementById('c-msg').value.trim();
+      state.adminMessages = state.adminMessages || [];
+      state.adminMessages.unshift({ id: Date.now(), userId: state.currentUser?.id || 'guest', name, phone, msg, createdAt: Date.now(), reply: null });
+      saveState();
+      e.target.reset();
+      showToast('আপনার বার্তা সরাসরি Admin পেজে পাঠানো হয়েছে!');
+    });
+
+    function renderMailbox() {
+      const uid = state.currentUser?.id;
+      const list = (state.mailbox || []).filter(m => !uid || m.userId === uid || m.userId === 'ALL');
+      const unread = list.filter(m => !m.read).length;
+      const badge = document.getElementById('nav-mail-badge');
+      if (badge) { badge.textContent = unread; badge.classList.toggle('hidden', unread === 0); }
+      const box = document.getElementById('mailbox-list');
+      if (!box) return;
+      if (!list.length) {
+        box.innerHTML = '<div class="up-card rounded-2xl p-6 text-center text-xs text-slate-500">আপনার Mail Box-এ এখনো কোনো মেসেজ নেই।</div>';
+        return;
+      }
+      box.innerHTML = list.map(m => `
+        <div class="up-card rounded-2xl p-4 ${m.read ? 'opacity-80' : 'border-emerald-300 bg-emerald-50/40'} space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-sm font-bold text-slate-900">${m.title}</div>
+            <span class="text-[11px] text-slate-400 font-inter">${new Date(m.createdAt).toLocaleDateString()}</span>
+          </div>
+          <p class="text-xs text-slate-700">${m.body}</p>
+          ${m.couponCode ? `<div class="pt-1 flex items-center gap-2"><span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-[#108a00] font-inter font-bold text-xs">${m.couponCode}</span><button type="button" data-use-coupon="${m.couponCode}" class="use-mail-coupon px-3 py-1 rounded-full up-green text-white text-[11px] font-bold">কুপন ব্যবহার করুন</button></div>` : ''}
+        </div>
+      `).join('');
+    }
+    document.getElementById('mark-all-mail-read-btn')?.addEventListener('click', () => {
+      const uid = state.currentUser?.id;
+      (state.mailbox || []).forEach(m => { if (!uid || m.userId === uid || m.userId === 'ALL') m.read = true; });
+      saveState(); renderMailbox();
+    });
+    document.getElementById('mailbox-list')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('.use-mail-coupon');
+      if (!btn) return;
+      const code = btn.getAttribute('data-use-coupon');
+      const ci = document.getElementById('redeem-coupon-input');
+      if (ci) { ci.value = code; navigateTo('pricing'); showToast(`কুপন কোড ${code} বসানো হয়েছে—Apply চাপুন!`); }
+    });
+
+    function renderLottery() {
+      const tickets = state.lotteryTickets || [];
+      const pb = document.getElementById('lottery-pool-badge');
+      if (pb) pb.textContent = `মোট টিকিট: ${tickets.length}`;
+      const myBox = document.getElementById('my-lottery-tickets');
+      if (myBox) {
+        const mine = tickets.filter(t => t.userId === state.currentUser?.id);
+        myBox.innerHTML = mine.length
+          ? mine.map(t => `<div class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200"><span class="font-inter font-bold text-slate-800">${t.ticketNo}</span><span class="text-[11px] text-emerald-700">${t.status} (TrxID: ${t.trxid})</span></div>`).join('')
+          : 'এখনো কোনো টিকিট কেনা হয়নি।';
+      }
+      const winBox = document.getElementById('lottery-winners-list');
+      if (winBox) {
+        const wins = state.lotteryWinners || [];
+        winBox.innerHTML = wins.length
+          ? wins.slice(0, 5).map((w, i) => `<div class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200"><span>#${i+1} <strong>${w.userId}</strong> (${w.ticketNo})</span><span class="font-inter font-bold text-[#108a00]">কুপন: ${w.couponCode}</span></div>`).join('')
+          : 'ড্র সম্পন্ন হলে ৫ জন বিজয়ীর নাম এখানে দেখাবে।';
+      }
+    }
+    document.getElementById('lottery-buy-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!state.currentUser) { navigateTo('login-required-gate'); return; }
+      const bName = document.getElementById('lot-bkash-name').value.trim();
+      const trxid = document.getElementById('lot-trxid').value.trim().toUpperCase();
+      if ((state.usedTrxIds || []).includes(trxid)) { showToast('এই TrxID আগেই ব্যবহার হয়েছে!', 'error'); return; }
+      state.usedTrxIds = state.usedTrxIds || []; state.usedTrxIds.push(trxid);
+      const vat = calcVat(50);
+      const ticketNo = `LOT-${Math.floor(1000 + Math.random() * 9000)}`;
+      state.lotteryTickets = state.lotteryTickets || [];
+      state.lotteryTickets.unshift({ id: Date.now(), ticketNo, userId: state.currentUser.id, bkashName: bName, trxid, price: 50, vat, status: 'সক্রিয়', createdAt: Date.now() });
+      state.payments.unshift({ id: Date.now()+1, userId: state.currentUser.id, gmail: state.currentUser.id, bkashName: bName, name: bName, phone: '-', plan: 'সাপ্তাহিক লটারি টিকিট (৳৫০)', price: 50, vat, trxid, router: 'Lottery', status: 'Pending' });
+      pushMail(state.currentUser.id, 'লটারি টিকিট নিশ্চিত!', `আপনার টিকিট নম্বর ${ticketNo} (৳৫০ + VAT ৳${vat})। ড্র-তে জিতলে ফ্রি কুপন কার্ড এখানেই পাবেন।`);
+      saveState(); renderLottery(); renderMailbox(); e.target.reset();
+      showToast(`লটারি টিকিট কেনা সফল! টিকিট: ${ticketNo}`);
+    });
+    renderMailbox();
+    renderLottery();
     document.getElementById('mobile-menu-btn').addEventListener('click', () => document.getElementById('mobile-menu').classList.toggle('hidden'));
     function applyRouterPricing(tier) {
       activeRouterTier = tier;
@@ -1615,13 +1835,22 @@
       const routerSsid = document.getElementById('res-router-ssid').value.trim();
       const routerPass = document.getElementById('res-router-pass').value.trim();
       try { localStorage.setItem('wifi_shop_creator_router_v1', JSON.stringify({ ssid: routerSsid, pass: routerPass })); } catch (err) {}
-      const [pkg, pStr, spd] = document.getElementById('res-pkg').value.split('|');
-      const price = Number(pStr) || 0;
-      const vat = Number(((price * getVatRate()) / 100).toFixed(2));
+      const tier = getUserTierLevel(state.currentUser);
+      const myCardsCount = (state.vouchers || []).filter(v => v.ownerId === state.currentUser?.id).length;
+      if (tier <= 1 && myCardsCount >= 5) {
+        showToast('৳১৫০ স্ট্যান্ডার্ড প্ল্যানে সর্বোচ্চ ৫টি কার্ড তৈরি করা যায়—বেশি কার্ডের জন্য Pro (৳২০০/৳৪০০) প্ল্যান নিন।', 'error');
+        return;
+      }
+      const days = Math.max(1, Number(document.getElementById('res-custom-days')?.value || 30));
+      const price = Math.max(1, Number(document.getElementById('res-custom-price')?.value || 150));
+      const spd = (document.getElementById('res-custom-speed')?.value || '10 Mbps').trim();
+      const pkg = `${days} দিন (৳${price})`;
+      const vat = calcVat(price);
       const code = `RS-${Math.floor(1000 + Math.random() * 9000)}-POS`;
-      const item = { id: Date.now(), shop, phone, code, pkg, speed: spd, price, vat, routerSsid, routerPass, ownerId: state.currentUser?.id || 'reseller' };
+      const pseudoPass = '0we' + String(10 + Math.floor(Math.random() * 89));
+      const item = { id: Date.now(), shop, cardLabel: shop, phone, code, pkg, days, speed: spd, price, vat, routerSsid, routerPass, pseudoPass, disabled: false, usedByDevice: null, ownerId: state.currentUser?.id || 'reseller' };
       state.resellerSales.unshift(item);
-      state.vouchers.unshift({ id: item.id, code, pkg, price, vat, speed: spd, routerSsid, routerPass, method: `Reseller (${shop})`, ownerId: item.ownerId });
+      state.vouchers.unshift({ id: item.id, code, cardLabel: shop, pkg, days, price, vat, speed: spd, routerSsid, routerPass, pseudoPass, disabled: false, usedByDevice: null, method: `Card (${shop})`, ownerId: item.ownerId });
       if (state.currentUser) {
         state.currentUser.vatDueAmount = Number(((state.currentUser.vatDueAmount || 0) + vat).toFixed(2));
         state.currentUser.vatPaid = false;
